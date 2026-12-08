@@ -1214,7 +1214,8 @@ ul,ol{margin:0;padding:0;list-style:none}
         </div>
         <div class="space-y-3 text-xs">
           <div>
-            <div class="font-bold text-slate-300 mb-2">📌 저장 슬롯 (1~3번)</div>
+            <div class="font-bold text-slate-300 mb-1">📌 커리어 슬롯 (1~3번)</div>
+            <p class="text-[11px] text-slate-400 mb-2">구단별 보관 슬롯입니다. 랜덤 행동 시 현재 커리어와 자동 동기화되며 과거 시점 되돌리기는 지원되지 않습니다.</p>
             <div id="save-slots-list" class="space-y-2"></div>
           </div>
         </div>
@@ -1457,7 +1458,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       { id: 'pinch', name: '원포인트 대타', desc: '공격: 새 손패 5장 + 파워·컨택 +25 · 투수 구위 -10' },
       { id: 'hitrun', name: '히트 앤 런', desc: '공격(주자 있을 때): 합 17 안타 + 아웃 시에도 주자 +1루' },
       { id: 'scouting', name: '노림수 간파', desc: '공·수: 상대 히든 패 즉시 공개' },
-      { id: 'ibb', name: '고의사구 승부', desc: '수비: 밀어내기 1루 출루 + 다음 타자 3장 공개' },
+      { id: 'shift', name: '병살 시프트', desc: '수비: 범타·버스트 시 병살 확률 급상승 + 안타·2루타 25% 호수비 아웃 + 추가 진루 차단' },
       { id: 'fireman', name: '특급 소방수', desc: '수비: 마무리/구원 투입 + 체력+15 · 2이닝 소모0 & 구위+30/구속+28' },
       { id: 'laststand', name: '배수진', desc: '7회 이후 또는 점수 열세 시: 공격 합계 18~21이면 무조건 홈런 / 수비 시 상대 장타를 1루타로 제한' }
     ];
@@ -1696,7 +1697,23 @@ ul,ol{margin:0;padding:0;list-style:none}
     }
 
     // ==================== 3. 커리어 상태 (25인 로스터 & 비시즌/시즌 중 분리) ====================
-    const SAVE_VERSION = 2;
+    const SAVE_VERSION = 3;
+    function migrateCareerData(data) {
+      if (!data || typeof data !== 'object') return data;
+      const v = Number(data.version) || 1;
+      if (v < 2) {
+        if (!Array.isArray(data.hallOfFame)) data.hallOfFame = [];
+        if (typeof data.facilityLevel !== 'number') data.facilityLevel = 0;
+        if (typeof data.offseasonTrainLeft !== 'number') data.offseasonTrainLeft = 2;
+      }
+      if (v < 3) {
+        if (!data.careerId) data.careerId = 'c_mig_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        if (typeof data.rollCount !== 'number') data.rollCount = 0;
+        data.playFullGame = !!data.playFullGame;
+      }
+      data.version = SAVE_VERSION;
+      return data;
+    }
     const STORAGE_KEY = 'bb_blackjack_standalone_v7';
     const STORAGE_TMP_KEY = 'bb_blackjack_standalone_tmp';
     const STORAGE_BACKUP_KEY = 'bb_blackjack_standalone_bak';
@@ -2031,6 +2048,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 
     function validateCareerData(data) {
       if (!data || typeof data !== 'object') return false;
+      migrateCareerData(data);
       if (!Array.isArray(data.roster) || data.roster.length < 16 || data.roster.length > 60) return false;
       if (!Array.isArray(data.lineupBatters) || data.lineupBatters.length !== 9) return false;
       if (!Array.isArray(data.benchBatters) || !Array.isArray(data.pitchers) || data.pitchers.length < 5) return false;
@@ -3099,7 +3117,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       if (card.val <= 7) return { name: '체인지업·싱커', baseDrain: 5, subtype: 'brk_change' };
       return { name: '슬라이더·커터', baseDrain: 10, subtype: 'brk_slider' };
     }
-    function calcDrain(pitcher, card, hasRisp, fireman, catcherBonus) {
+    function calcDrain(pitcher, card, hasRisp, fireman, catcherBonus, isFullGame) {
       if (fireman) return 0;
       const info = getPitchInfo(card);
       let d = info.baseDrain;
@@ -3107,6 +3125,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       if (pitcher.stamina >= 80 && info.subtype === 'fast_high') d = Math.max(1, d - 2);
       if (pitcher.mental >= 70 && hasRisp) d = Math.floor(d * 0.7);
       if (catcherBonus) d = Math.floor(d * 0.95);
+      if (isFullGame) d = Math.max(1, Math.round(d * 0.75));
       return Math.max(1, d);
     }
 
@@ -3240,7 +3259,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       if (!savedM) return false;
       M = {
         ...savedM,
-        userDeck: Array.isArray(savedM.userDeck) ? savedM.userDeck : (Array.isArray(savedM.deck) ? savedM.deck : buildDeck()),
+        userDeck: Array.isArray(savedM.userDeck) ? savedM.userDeck : (Array.isArray(savedM.deck) ? (() => { const d = savedM.deck; delete savedM.deck; return d; })() : buildDeck()),
         aiDeck: Array.isArray(savedM.aiDeck) ? savedM.aiDeck : buildDeck(),
         usedPitcherIds: new Set(savedM.usedPitcherIds || []),
         aiUsedPitcherIds: new Set(savedM.aiUsedPitcherIds || [])
@@ -3368,7 +3387,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         foulUsed: false, specialUsed: 0, firemanActive: false, firemanInningsLeft: 0, aiFiremanActive: false, phaseLocked: !fullGame,
         atBat: {
           effStuff: aiSP.stuff, effVel: aiSP.velocity, effCtrl: aiSP.control, fatigued: false,
-          pinchActive: false, hitRunActive: false, scoutingRevealed: false, userLastStand: false, aiLastStand: false,
+          pinchActive: false, hitRunActive: false, scoutingRevealed: false, shiftActive: false, userLastStand: false, aiLastStand: false,
           lockedIdx: -1, maxSelect: 2, selectedIndices: [], justDealt: true, batterHand: [],
           aiPitchCard: { sym: '♥', type: 'fastball', color: 'text-rose-500', label: '8', val: 8 },
           aiPitchHidden: true, pitcherHand: [], selectedPitchIdx: -1, exposedIndices: []
@@ -3472,7 +3491,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       if (!(M.fullGame || M.inning >= 7)) return false;
       if (id === 'pinch') return M.half === 'top';
       if (id === 'hitrun') return M.half === 'top' && mHasRunner();
-      if (id === 'ibb' || id === 'fireman') return M.half === 'bottom';
+      if (id === 'shift' || id === 'fireman') return M.half === 'bottom';
       if (id === 'scouting') return true;
       if (id === 'laststand') return M.inning >= 7 || mTotal('user') < mTotal('ai');
       return false;
@@ -3539,7 +3558,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 
       const ab = {
         effStuff, effVel, effCtrl, fatigued,
-        pinchActive: false, hitRunActive: false, scoutingRevealed: false, userLastStand: false, aiLastStand: false,
+        pinchActive: false, hitRunActive: false, scoutingRevealed: false, shiftActive: false, userLastStand: false, aiLastStand: false,
         lockedIdx: -1, maxSelect: 2, selectedIndices: [], justDealt: true,
         batterHand: drawMatchCards(b.contact >= 80 ? 5 : 4, M.half === 'top' ? 'user' : 'ai'),
         aiPitchCard: null, aiPitchHidden: false,
@@ -3611,7 +3630,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       const def = getDefenseMetrics(mDefenseTeam());
       const catcherBonus = (def.catcher.effFielding + def.catcher.mental) / 2 >= 72;
       const activeFireman = isUserBat ? M.aiFiremanActive : M.firemanActive;
-      const drain = calcDrain(p, pitchCard, mHasRisp(), activeFireman, catcherBonus);
+      const drain = calcDrain(p, pitchCard, mHasRisp(), activeFireman, catcherBonus, M.fullGame);
       p.currentStamina = Math.max(0, p.currentStamina - drain);
 
       const info = getPitchInfo(pitchCard);
@@ -3659,9 +3678,10 @@ ul,ol{margin:0;padding:0;list-style:none}
             ab.selectedIndices = []; ab.batterHand = drawMatchCards(b.contact >= 80 ? 5 : 4, isUserBat ? 'user' : 'ai');
             renderMatchUI(); return;
           }
-          if (M.bases[0] && M.outs < 2 && !(b.speed >= 75 && b.speed > p.mental)) {
-            if (def.keystoneAvg >= 65 || RNG.next() < 0.55) { outcome = 'DP'; notes.push('키스톤 병살타'); }
-            else { outcome = 'OUT'; notes.push('병살 불발(1아웃)'); }
+          if (M.bases[0] && M.outs < 2 && (ab.shiftActive || !(b.speed >= 75 && b.speed > p.mental))) {
+            if ((ab.shiftActive && !isUserBat && RNG.next() < 0.85) || def.keystoneAvg >= 65 || RNG.next() < 0.55) {
+              outcome = 'DP'; notes.push(ab.shiftActive && !isUserBat ? '병살 시프트 완성!' : '키스톤 병살타');
+            } else { outcome = 'OUT'; notes.push('병살 불발(1아웃)'); }
           } else if (adj === 22 && (bContact >= 55 || RNG.next() < 0.5)) {
             outcome = 'OUT'; notes.push('빗맞은 뜬공 아웃');
           } else { outcome = 'K'; }
@@ -3707,6 +3727,10 @@ ul,ol{margin:0;padding:0;list-style:none}
           }
           if (outcome === 'OUT' && def.infieldAvg <= 55 && RNG.next() < 0.25) { outcome = '1B'; notes.push('내야 실책 출루!'); }
           if ((outcome === '2B' || outcome === '1B') && Math.max(def.cfField, def.ssField) >= 74 && RNG.next() < 0.16) { outcome = 'OUT'; notes.push('호수비 다이빙 캐치!'); }
+          if (ab.shiftActive && !isUserBat) {
+            if ((outcome === '2B' || outcome === '1B') && RNG.next() < 0.25) { outcome = 'OUT'; notes.push('병살 시프트 호수비!'); }
+            else if (outcome === 'OUT' && M.bases[0] && M.outs < 2 && RNG.next() < 0.72) { outcome = 'DP'; notes.push('병살 시프트 완성!'); }
+          }
           if (ab.userLastStand) {
             if (isUserBat && adj >= 18 && adj <= 21) { outcome = 'HR'; notes.push('배수진 홈런!'); }
             else if (!isUserBat && (outcome === 'HR' || outcome === '2B')) { outcome = '1B'; notes.push('배수진 1루타 제한'); }
@@ -3732,7 +3756,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       if (outcome === 'HR') { runs += 1 + bs.filter(Boolean).length; M.bases = [null, null, null]; }
       else if (outcome === '2B' || outcome === '1B') {
         const baseStep = outcome === '2B' ? 2 : 1;
-        let extra = ((b.speed >= 75 && RNG.next() < 0.35) || ab.hitRunActive) ? 1 : 0;
+        let extra = (!(ab.shiftActive && !isUserBat) && ((b.speed >= 75 && RNG.next() < 0.35) || ab.hitRunActive)) ? 1 : 0;
         let assistOut = false;
         if (extra && mHasRunner() && def.outfieldMax > b.speed + 5 && RNG.next() < 0.45 && M.outs < 2) {
           extra = 0; assistOut = true; notes.push('외야 보살 태그아웃!');
@@ -4297,7 +4321,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       const pitEl = document.getElementById('pitcher-hand');
       pitEl.innerHTML = ab.pitcherHand.map((c, idx) => {
         const info = getPitchInfo(c);
-        const drain = calcDrain(p, c, mHasRisp(), M.firemanActive, catcherBonus);
+        const drain = calcDrain(p, c, mHasRisp(), M.firemanActive, catcherBonus, M.fullGame);
         const sel = ab.selectedPitchIdx === idx;
         const pCol = (c.sym === '♥' || c.sym === '♦') ? 'text-rose-600' : 'text-slate-900';
         return `
@@ -4347,7 +4371,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       const histAvg = M.userPitchHistory.length >= 2
         ? M.userPitchHistory.reduce((s, v) => s + v, 0) / M.userPitchHistory.length
         : 7.3;
-      const adaptW = Math.max(0.25, Math.min(0.75, 0.35 + (b.mental - 50) * 0.008));
+      const adaptW = Math.max(0.20, Math.min(0.55, 0.28 + (b.mental - 50) * 0.006));
       const baseEst = 7.3 * (1 - adaptW) + histAvg * adaptW;
 
       const fooledByCurve = !isSpecial && info.subtype === 'brk_curve' && ab.effCtrl >= 65 && b.mental < 75;
@@ -4356,7 +4380,8 @@ ul,ol{margin:0;padding:0;list-style:none}
       else if (knowsRange) est = pc.val <= 4 ? 2.8 : (pc.val <= 7 ? 6.0 : 10.5);
       else if (fooledByCurve) est = baseEst + 1.5 + RNG.next() * 1.5;
       else {
-        const err = Math.max(0.7, (88 - b.mental) * 0.045);
+        let err = Math.max(1.1, (90 - b.mental) * 0.065);
+        if (M.fullGame && M.inning <= 6) err *= 1.65;
         est = baseEst + (RNG.next() * 2 - 1) * err;
       }
 
@@ -4373,19 +4398,19 @@ ul,ol{margin:0;padding:0;list-style:none}
       for (let i = 0; i < ab.batterHand.length; i++) {
         if (i === lockIdx) continue;
         const s1 = ab.batterHand[i].val + est;
-        cands.push({ combo: [ab.batterHand[i]], score: s1 <= 21.5 ? s1 : -100 + (25 - s1) });
+        cands.push({ combo: [ab.batterHand[i]], score: s1 <= 21.0 ? s1 : -100 + (25 - s1) });
         for (let j = i + 1; j < ab.batterHand.length; j++) {
           if (j === lockIdx) continue;
           const s2 = ab.batterHand[i].val + ab.batterHand[j].val + est;
-          cands.push({ combo: [ab.batterHand[i], ab.batterHand[j]], score: s2 <= 21.5 ? s2 : -100 + (25 - s2) });
+          cands.push({ combo: [ab.batterHand[i], ab.batterHand[j]], score: s2 <= 21.0 ? s2 : -100 + (25 - s2) });
         }
       }
       cands.sort((x, y) => y.score - x.score);
       // 컨택·정신 수치에 따라 가끔 차선책 선택 (완벽한 카드 카운팅 방지)
       const skill = (b.contact + b.mental) / 2;
-      const pickBestProb = Math.max(0.45, Math.min(0.92, 0.42 + (skill - 45) * 0.01));
+      const pickBestProb = Math.max(0.28, Math.min(0.74, 0.28 + (skill - 45) * 0.008));
       const picked = (cands.length > 1 && RNG.next() > pickBestProb)
-        ? cands[Math.min(cands.length - 1, randInt(1, 2))]
+        ? cands[Math.min(cands.length - 1, randInt(1, 3))]
         : cands[0];
       resolveAtBat('swing', pc, picked ? picked.combo : [ab.batterHand[0]], false);
     }
@@ -4644,7 +4669,7 @@ ul,ol{margin:0;padding:0;list-style:none}
             <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-amber-300">원포인트 대타 (공격):</strong> 손패 전부 교체(5장) + 파워·컨택 +25 · 투수 구위 -10</div>
             <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-amber-300">히트 앤드 런 (공격):</strong> 주자 시 합 17 안타 + 아웃되어도 전원 +1루 + 안타 시 +1루 추가</div>
             <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-purple-300">노림수 간파 (공·수):</strong> 상대 투구 숫자 또는 AI 타자 전체 손패 즉시 공개</div>
-            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-sky-300">고의사구 승부 (수비):</strong> 주자 밀어내기 출루(만루 시 실점) + 다음 타자 손패 3장 공개</div>
+            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-sky-300">병살 시프트 (수비):</strong> 1루 주자 시 범타·버스트 병살 확률 급상승 + 안타·2루타 25% 호수비 아웃 + 추가 진루 차단</div>
             <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-sky-300">특급 소방수 (수비):</strong> 구원 투입 + 체력 +15 회복 · 2이닝 체력 소모 0 + 구위 +30 / 구속 +28</div>
             <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-rose-300">배수진 (공·수):</strong> 7회 이후 또는 점수 열세 시 발동. 공격이면 합계 18~21 모두 홈런 / 수비면 상대 장타를 1루타로 제한</div>
           </div>`
@@ -4961,7 +4986,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         pinch: { tag: '공격', color: 'text-emerald-300 bg-emerald-500/15 border-emerald-400/40', icon: '<svg viewBox="0 0 24 24" class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>' },
         hitrun: { tag: '공격 · 주자', color: 'text-amber-300 bg-amber-500/15 border-amber-400/40', icon: '<svg viewBox="0 0 24 24" class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 4v4l5 3-4 4v5M5 17l4-4 3 1"/></svg>' },
         scouting: { tag: '공·수 공용', color: 'text-sky-300 bg-sky-500/15 border-sky-400/40', icon: '<svg viewBox="0 0 24 24" class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>' },
-        ibb: { tag: '수비', color: 'text-indigo-300 bg-indigo-500/15 border-indigo-400/40', icon: '<svg viewBox="0 0 24 24" class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M8 12h8M12 8v8"/></svg>' },
+        shift: { tag: '수비', color: 'text-indigo-300 bg-indigo-500/15 border-indigo-400/40', icon: '<svg viewBox="0 0 24 24" class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg>' },
         fireman: { tag: '수비', color: 'text-rose-300 bg-rose-500/15 border-rose-400/40', icon: '<svg viewBox="0 0 24 24" class="w-4 h-4 text-rose-300" fill="currentColor"><path d="M12 2c2 3.5 5 6 5 10a5 5 0 1 1-10 0c0-2.2 1-4.3 2.5-6 0 2 1.2 3 2.5 3.5C11.2 6.8 11.4 4.3 12 2z"/></svg>' },
         laststand: { tag: '7회~ · 열세', color: 'text-yellow-300 bg-yellow-500/15 border-yellow-400/40', icon: '<svg viewBox="0 0 24 24" class="w-4 h-4 text-yellow-300" fill="currentColor"><path d="M5 3h14v2h3v4c0 2.2-1.8 4-4 4h-.7A6.01 6.01 0 0 1 13 15.9V19h4v2H7v-2h4v-3.1A6.01 6.01 0 0 1 6.7 13H6c-2.2 0-4-1.8-4-4V5h3V3z"/></svg>' }
       };
@@ -5038,25 +5063,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         }
         else if (id === 'hitrun') { M.atBat.hitRunActive = true; }
         else if (id === 'scouting') { M.atBat.scoutingRevealed = true; }
-        else if (id === 'ibb') {
-          const bs = M.bases, ibbBatter = mBatter();
-          let ibbRuns = 0;
-          if (bs[0] && bs[1] && bs[2]) ibbRuns = 1;
-          if (bs[0] && bs[1]) bs[2] = bs[1];
-          if (bs[0]) bs[1] = bs[0];
-          bs[0] = ibbBatter;
-          if (ibbRuns > 0) {
-            M.scores[M.half === 'top' ? 'user' : 'ai'][M.inning - 1] += ibbRuns;
-            if (M.half === 'bottom' && M.userPitcher) {
-              const op = C.roster.find(x => x.id === M.userPitcher.id);
-              if (op) ensurePlayerStats(op).er += ibbRuns;
-            }
-          }
-          M.aiIdx = (M.aiIdx + 1) % M.aiBatters.length;
-          if (M.inning >= 9 && M.half === 'bottom' && mTotal('ai') > mTotal('user')) { finishMatch(); return; }
-          startAtBat();
-          M.atBat.exposedIndices = [0, 1, 2];
-        }
+        else if (id === 'shift') { M.atBat.shiftActive = true; }
         else if (id === 'fireman') {
           const cl = M.userBullpen.find(x => x.role === 'CL' && !M.usedPitcherIds.has(x.id)) || M.userBullpen.find(x => !M.usedPitcherIds.has(x.id));
           if (cl) { M.usedPitcherIds.add(cl.id); M.userPitcher = { ...cl, currentStamina: cl.stamina, maxStamina: cl.stamina, usedReliever: true }; }
@@ -5228,6 +5235,57 @@ ul,ol{margin:0;padding:0;list-style:none}
 
       document.getElementById('btn-new-career').addEventListener('click', () => {
         SoundFX.click(); showStartScreen('setup');
+      });
+
+      // 웹·앱 패키징 안전장치: 영구 저장소 요청, 다중 탭 충돌 감지, 뒤로가기(popstate) 이탈 확인
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
+      }
+      window.addEventListener('storage', (e) => {
+        if (!e) return;
+        if (e.key === STORAGE_KEY || e.key === ACTIVE_MATCH_KEY) {
+          showToast('⚠️ 다른 탭에서 게임 데이터가 변경되었습니다. 덮어쓰기를 방지하려면 새로고침하세요.');
+        }
+      });
+      const pushBackGuard = () => {
+        try {
+          if (window.location && window.location.protocol !== 'about:' && window.history && typeof window.history.pushState === 'function') {
+            if (!window.history.state || !window.history.state.bbGuard) {
+              window.history.pushState({ bbGuard: true }, '');
+            }
+          }
+        } catch (e) {}
+      };
+      pushBackGuard();
+      window.addEventListener('popstate', () => {
+        const matchVisible = M && !document.getElementById('match-view').classList.contains('hidden');
+        const wsVisible = !document.getElementById('main-workspace').classList.contains('hidden');
+        if (matchVisible) {
+          pushBackGuard();
+          openConfirmModal(
+            '경기 중 이탈 확인',
+            '현재 경기가 진행 중입니다. 진행 상황을 저장하고 구단 화면으로 돌아갈까요?',
+            () => {
+              if (simTimer) { clearInterval(simTimer); simTimer = null; }
+              clearAutoAdv();
+              saveActiveMatch();
+              saveCareer();
+              document.getElementById('match-view').classList.add('hidden');
+              document.getElementById('mgmt-view').classList.remove('hidden');
+              document.getElementById('mgmt-nav').classList.remove('hidden');
+              renderMgmtUI();
+            },
+            '저장 후 나가기'
+          );
+        } else if (wsVisible && C && C.roster) {
+          pushBackGuard();
+          openConfirmModal(
+            '타이틀 화면 이동',
+            '현재 구단을 저장하고 타이틀 화면으로 돌아갈까요?',
+            () => { saveCareer(); showStartScreen('main'); },
+            '타이틀로 이동'
+          );
+        }
       });
     };
   </script>
