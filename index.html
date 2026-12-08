@@ -558,6 +558,29 @@ ul,ol{margin:0;padding:0;list-style:none}
     .w-6{width:1.5rem} .h-6{height:1.5rem}
     .w-11{width:2.75rem} .h-11{height:2.75rem}
     .h-14{height:3.5rem}
+    .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #match-scoreboard-card {
+      position: sticky;
+      top: 52px;
+      z-index: 30;
+    }
+    @media (max-width: 639px) {
+      #match-view { gap: 0.375rem; }
+      #match-scoreboard-card { padding: 0.45rem 0.55rem; gap: 0.35rem; top: 48px; }
+      #match-view #field-svg { max-height: clamp(92px, 16dvh, 150px); }
+      #match-view #center-opp-card-box { min-height: 76px; padding: 0.4rem 0.5rem; }
+      #match-view #batter-box, #match-view #pitcher-box { padding: 0.4rem; }
+      #match-view #batter-stats > div, #match-view #pitcher-stats > div { padding: 0.14rem 0.35rem; font-size: 11px; }
+      #match-view #play-action-panel { padding: 0.5rem 0.6rem; gap: 0.4rem; }
+      #match-view #batter-hand button.playing-card { width: clamp(50px, 14.5vw, 68px); height: clamp(72px, 11dvh, 92px); padding: 0.25rem; }
+      #match-view #btn-swing, #match-view #btn-take, #match-view #btn-bunt,
+      #match-view #btn-throw-normal, #match-view #btn-throw-special { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+    }
+    @media (max-height: 740px) and (max-width: 639px) {
+      #match-view #field-svg { max-height: 86px; }
+      #match-view #batter-stats, #match-view #pitcher-stats { margin-top: 0.25rem; gap: 0.15rem; }
+      #match-view #batter-hand button.playing-card { height: 68px; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -907,30 +930,31 @@ ul,ol{margin:0;padding:0;list-style:none}
     <!-- ==================== 2. 실제 경기 플레이 화면 (상단 전광판 / 중앙 우리팀-그라운드·상대카드-상대팀 / 하단 손패·중계) ==================== -->
     <section id="match-view" class="hidden flex-col gap-2.5">
 
-      <!-- 1) 최상단 박스: 통합 상태 바 + 9이닝 전광판 -->
-      <div class="broadcast-card rounded-2xl p-2.5 sm:p-3 flex flex-col gap-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 sm:gap-3 flex-wrap">
-            <span id="top-match-tag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">정규리그</span>
-            <span id="top-inning-pill" class="text-sm font-black text-amber-400">7회초</span>
-            <span id="top-phase-pill" class="text-xs font-bold text-emerald-400">우리 팀 공격</span>
-            <span class="text-xs font-bold text-slate-200 bg-slate-950 px-2.5 py-0.5 rounded-lg border border-slate-800">
+      <!-- 1) 최상단 박스: 상단 고정 통합 상태 바 + 접이식 9이닝 전광판 -->
+      <div id="match-scoreboard-card" class="broadcast-card rounded-2xl p-2 sm:p-2.5 flex flex-col gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+            <span id="top-match-tag" class="text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">정규리그</span>
+            <span id="top-inning-pill" class="text-xs sm:text-sm font-black text-amber-400">7회초</span>
+            <span id="top-phase-pill" class="text-[11px] sm:text-xs font-bold text-emerald-400">우리 팀 공격</span>
+            <span class="text-[11px] sm:text-xs font-bold text-slate-200 bg-slate-950 px-2 py-0.5 rounded-lg border border-slate-800">
               <span id="top-u-name">서울</span> <span id="top-u-score" class="text-emerald-400">0</span> : <span id="top-a-score" class="text-sky-400">0</span> <span id="top-opp-name">상대</span>
             </span>
-            <span class="flex items-center gap-1 text-xs font-bold text-slate-300">
+            <span class="flex items-center gap-1 text-[11px] font-bold text-slate-300">
               OUT <span id="top-out-dots" class="flex gap-1"></span>
             </span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="btn-strategy-picker" type="button" class="px-2.5 py-1 rounded-lg btn-navy-metal border border-purple-400/40 disabled:opacity-45 text-xs font-bold text-slate-100 flex items-center gap-1.5 transition">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-toggle-scoreboard" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-amber-300 transition">점수표 ▾</button>
+            <button id="btn-strategy-picker" type="button" class="px-2 py-1 rounded-lg btn-navy-metal border border-purple-400/40 disabled:opacity-45 text-[11px] sm:text-xs font-bold text-slate-100 flex items-center gap-1 transition">
               <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-purple-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
               <span id="strategy-picker-label">원포인트 대타</span>
               <span class="text-[10px] text-amber-300">▾</span>
             </button>
-            <button id="btn-use-strategy" class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold transition">⚡ 작전 발동</button>
+            <button id="btn-use-strategy" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-[11px] sm:text-xs font-bold transition">⚡ 작전 발동</button>
           </div>
         </div>
-        <div class="overflow-x-auto bg-slate-950/60 border border-slate-800 rounded-xl px-2 py-1">
+        <div id="scoreboard-collapse-wrap" class="hidden overflow-x-auto bg-slate-950/60 border border-slate-800 rounded-xl px-2 py-1">
           <table class="w-full text-center text-[11px] border-collapse">
             <thead id="scoreboard-head">
               <tr class="text-slate-400 border-b border-slate-800">
@@ -1111,15 +1135,15 @@ ul,ol{margin:0;padding:0;list-style:none}
         </div>
 
         <!-- 수비(투구) 우리 팀 손패 -->
-        <div id="pitching-ui" class="hidden flex-col gap-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-black text-sky-300">⚾ 우리 팀 투수 손패</div>
-            <div class="flex items-center gap-2">
-              <button id="btn-throw-normal" class="px-3 py-2 rounded-xl btn-gold-metal disabled:bg-slate-800 disabled:text-slate-500 font-black text-xs transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="8"/><path d="M8 7c1.5 3 1.5 7 0 10M16 7c-1.5 3-1.5 7 0 10"/></svg><span>공 던지기</span></button>
-              <button id="btn-throw-special" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400/50 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>결정구 (<span id="special-left">1</span>)</span></button>
+        <div id="pitching-ui" class="hidden flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-black text-sky-300">⚾ 투구 카드 &amp; 구종 선택</div>
+            <div class="grid grid-cols-2 gap-1.5 shrink-0">
+              <button id="btn-throw-normal" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl btn-gold-metal disabled:bg-slate-800 disabled:text-slate-500 font-black text-xs transition flex items-center justify-center gap-1"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="8"/><path d="M8 7c1.5 3 1.5 7 0 10M16 7c-1.5 3-1.5 7 0 10"/></svg><span>공 던지기</span></button>
+              <button id="btn-throw-special" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400/50 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs transition flex items-center justify-center gap-1"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>결정구 (<span id="special-left">1</span>)</span></button>
             </div>
           </div>
-          <div id="pitcher-hand" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <div id="pitcher-hand" class="grid grid-cols-3 gap-1.5 sm:gap-2"></div>
         </div>
         <div class="flex justify-end">
           <span id="user-deck-badge" class="text-[10px] font-bold text-slate-400 bg-slate-950/90 border border-slate-700/80 rounded-md px-1.5 py-0.5">🃏 우리 덱 <strong id="user-deck-count" class="text-emerald-300">52</strong>/52</span>
@@ -4283,17 +4307,20 @@ ul,ol{margin:0;padding:0;list-style:none}
         const drain = calcDrain(p, c, mHasRisp(), M.firemanActive, catcherBonus);
         const sel = ab.selectedPitchIdx === idx;
         return `
-          <button data-pidx="${idx}" ${M.phaseLocked ? 'disabled' : ''} class="playing-card text-left p-2.5 rounded-xl border-2 flex items-center justify-between gap-2 ${
+          <button data-pidx="${idx}" ${M.phaseLocked ? 'disabled' : ''} class="playing-card text-left p-1.5 sm:p-2 rounded-xl border-2 flex flex-col justify-between gap-1 ${
             sel ? 'bg-sky-950/60 border-amber-400 card-selected' : 'bg-slate-800/80 border-slate-600 hover:border-slate-400'
           }">
-            <div class="flex items-center gap-2">
-              <div class="w-10 h-13 rounded-lg ivory-card border flex flex-col items-center justify-center py-1 shrink-0">
-                <span class="text-xs font-black ${(c.sym === '♥' || c.sym === '♦') ? 'text-rose-600' : 'text-slate-900'}">${c.sym}</span>
-                <span class="text-sm font-black ${(c.sym === '♥' || c.sym === '♦') ? 'text-rose-600' : 'text-slate-900'}">${c.label}</span>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <div class="w-8 h-11 sm:w-10 sm:h-13 rounded-lg ivory-card border flex flex-col items-center justify-center py-0.5 shrink-0">
+                <span class="text-[10px] sm:text-xs font-black leading-none ${(c.sym === '♥' || c.sym === '♦') ? 'text-rose-600' : 'text-slate-900'}">${c.sym}</span>
+                <span class="text-xs sm:text-sm font-black leading-tight ${(c.sym === '♥' || c.sym === '♦') ? 'text-rose-600' : 'text-slate-900'}">${c.label}</span>
               </div>
-              <div><div class="text-xs font-black text-white">${info.name}</div><div class="text-[10px] text-slate-400">값 ${c.val}점</div></div>
+              <div class="min-w-0">
+                <div class="text-[11px] sm:text-xs font-black text-white leading-tight truncate">${info.name}</div>
+                <div class="text-[10px] text-slate-400">${c.val}점</div>
+              </div>
             </div>
-            <div class="text-right text-xs font-black text-rose-400">-${drain}</div>
+            <div class="text-[10px] sm:text-[11px] font-black text-rose-400 bg-slate-950/60 rounded px-1.5 py-0.5 text-center">소모체력 : -${drain}</div>
           </button>`;
       }).join('');
 
@@ -4977,6 +5004,14 @@ ul,ol{margin:0;padding:0;list-style:none}
         const fireBtn = document.getElementById('btn-strategy-fire-now');
         if (fireBtn) fireBtn.disabled = !canUseStrategy(M.selectedStrategy);
       }
+      document.getElementById('btn-toggle-scoreboard').addEventListener('click', () => {
+        const wrap = document.getElementById('scoreboard-collapse-wrap');
+        const btn = document.getElementById('btn-toggle-scoreboard');
+        if (!wrap || !btn) return;
+        const willOpen = wrap.classList.contains('hidden');
+        wrap.classList.toggle('hidden', !willOpen);
+        btn.textContent = willOpen ? '점수표 ▴' : '점수표 ▾';
+      });
       document.getElementById('btn-strategy-picker').addEventListener('click', () => {
         if (!M || M.strategyUsed || !(M.fullGame || M.inning >= 7)) return;
         SoundFX.click();
