@@ -205,7 +205,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .min-h-\[110px\]{min-height:110px}
 .min-h-\[120px\]{min-height:120px}
 .min-h-\[64px\]{min-height:64px}
-.min-h-screen{min-height:100vh}
+.min-h-screen{min-height:100vh;min-height:100dvh}
 .min-w-0{min-width:0px}
 .ml-1{margin-left:0.25rem}
 .mr-1{margin-right:0.25rem}
@@ -645,6 +645,52 @@ ul,ol{margin:0;padding:0;list-style:none}
     }
     
     
+    
+    #start-screen {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 100svh;
+      overflow-y: auto;
+      overflow-x: clip;
+      padding-bottom: clamp(10px, 2.2dvh, 24px) !important;
+    }
+    #start-screen .pixel-hanging-pole {
+      height: clamp(14px, 4.2dvh, 44px) !important;
+    }
+    #start-screen .start-marquee-inner {
+      padding: clamp(8px, 1.6dvh, 16px) 10px !important;
+    }
+    #start-screen .pixel-title-dotmatrix {
+      font-size: clamp(1.65rem, 7.8vw, 2.75rem) !important;
+      white-space: nowrap;
+    }
+    #start-screen .start-title-icon {
+      width: clamp(30px, 8.5vw, 42px) !important;
+      height: clamp(30px, 8.5vw, 42px) !important;
+    }
+    #start-screen .start-mid-spacer {
+      flex: 1 1 auto;
+      min-height: clamp(10px, 2.5dvh, 44px);
+    }
+    #start-screen .start-menu-frame {
+      padding: clamp(10px, 1.8dvh, 20px) clamp(12px, 3vw, 20px) !important;
+    }
+    #start-screen #start-main-menu {
+      gap: clamp(6px, 1.1dvh, 10px) !important;
+    }
+    #start-screen #start-main-menu button {
+      padding-top: clamp(7px, 1.25dvh, 11px) !important;
+      padding-bottom: clamp(7px, 1.25dvh, 11px) !important;
+      font-size: clamp(13px, 1.8dvh, 15px) !important;
+    }
+    @media (max-height: 680px) {
+      #start-screen .pixel-bulb { width: 8px; height: 8px; }
+      #start-screen .pixel-amber-matrix { width: 22px; height: 10px; }
+      #start-screen .pixel-trapezoid-top,
+      #start-screen .pixel-trapezoid-bottom { padding-top: 3px; padding-bottom: 3px; }
+      #start-screen .pixel-side-truss { height: 28px; }
+    }
+
     .pixel-hanging-pole {
       width: 14px;
       background: linear-gradient(90deg, #1e293b 0%, #64748b 35%, #475569 70%, #0f172a 100%);
@@ -704,16 +750,14 @@ ul,ol{margin:0;padding:0;list-style:none}
       transform: translate(-50%, -50%);
     }
     .pixel-title-dotmatrix {
-      background-color: #fde047;
-      background-image:
-        radial-gradient(rgba(255,251,235,0.95) 1.3px, rgba(245,158,11,0.85) 1.5px, #b45309 2.4px);
-      background-size: 4px 4px;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      -webkit-text-stroke: 1px #f59e0b;
-      filter: drop-shadow(0 3px 0 #451a03) drop-shadow(0 0 14px rgba(251,191,36,0.7));
-      letter-spacing: 0.02em;
+      color: #fef08a;
+      text-shadow:
+        0 2px 0 #b45309,
+        0 4px 0 #451a03,
+        0 0 10px rgba(253,224,71,0.65),
+        0 0 20px rgba(245,158,11,0.45);
+      letter-spacing: 0.05em;
+      font-weight: 900;
     }
 
     .pixel-led-grid-bg {
@@ -848,7 +892,7 @@ ul,ol{margin:0;padding:0;list-style:none}
           <span class="pixel-gold-bracket" style="bottom:-4px;left:-4px;"></span>
           <span class="pixel-gold-bracket" style="bottom:-4px;right:-4px;"></span>
 
-          <div class="pixel-led-grid-bg border-2 border-slate-600 py-3.5 sm:py-4 px-3 flex items-center justify-center gap-2.5 sm:gap-3 relative overflow-hidden">
+          <div class="start-marquee-inner pixel-led-grid-bg border-2 border-slate-600 py-3.5 sm:py-4 px-3 flex items-center justify-center gap-2.5 sm:gap-3 relative overflow-hidden">
             <!-- 전광판 내부 코너 앰버 삼각 LED 장식 -->
             <span class="absolute top-1 left-1 w-2.5 h-2.5 bg-amber-400/75" style="clip-path:polygon(0 0, 100% 0, 0 100%);"></span>
             <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-amber-400/75" style="clip-path:polygon(0 0, 100% 0, 100% 100%);"></span>
@@ -856,14 +900,14 @@ ul,ol{margin:0;padding:0;list-style:none}
             <span class="absolute bottom-1 right-1 w-2.5 h-2.5 bg-amber-400/75" style="clip-path:polygon(100% 0, 0 100%, 100% 100%);"></span>
 
             <!-- 픽셀 야구공 -->
-            <svg viewBox="0 0 32 32" width="40" height="40" class="shrink-0 relative z-10" style="width:40px;height:40px;" shape-rendering="crispEdges">
+            <svg viewBox="0 0 32 32" width="40" height="40" class="start-title-icon shrink-0 relative z-10" style="width:40px;height:40px;" shape-rendering="crispEdges">
               <circle cx="16" cy="16" r="13" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
               <path d="M10 6 A13 13 0 0 0 24 26 A13 13 0 0 1 10 6 Z" fill="#cbd5e1" opacity="0.55"/>
               <path d="M9 8 Q13 16 9 24 M23 8 Q19 16 23 24" stroke="#dc2626" stroke-width="2.2" fill="none" stroke-dasharray="2.5 2"/>
             </svg>
             <h1 class="text-4xl sm:text-5xl font-black pixel-title-dotmatrix leading-none relative z-10">풀카운트21</h1>
             <!-- 픽셀 에이스 카드 2장 -->
-            <svg viewBox="0 0 38 40" width="40" height="42" class="shrink-0 relative z-10" style="width:40px;height:42px;" shape-rendering="crispEdges">
+            <svg viewBox="0 0 38 40" width="40" height="42" class="start-title-icon shrink-0 relative z-10" style="width:40px;height:42px;" shape-rendering="crispEdges">
               <g transform="rotate(-10 14 20)">
                 <rect x="3" y="4" width="20" height="28" rx="2" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
                 <text x="7" y="13" font-size="8" font-weight="900" fill="#dc2626">A</text>
@@ -897,10 +941,10 @@ ul,ol{margin:0;padding:0;list-style:none}
     </div>
 
     <!-- 중앙 야구장 뷰 확보용 여백 -->
-    <div class="flex-1 min-h-12 pointer-events-none"></div>
+    <div class="start-mid-spacer pointer-events-none"></div>
 
     <!-- 하단 리벳 메뉴 패널 -->
-    <div class="w-full max-w-md pixel-rivet-frame p-4 sm:p-5 relative mt-3">
+    <div class="start-menu-frame w-full max-w-md pixel-rivet-frame p-4 sm:p-5 relative mt-2">
       <!-- 상단 장식 명판 탭 -->
       <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-4 bg-slate-900 border-2 border-amber-500 rounded-t-md flex items-center justify-between px-2">
         <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
@@ -1152,7 +1196,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h2 class="text-base font-black text-amber-400">🌟 랜덤 FA 시장</h2>
+              <h2 class="text-base font-black text-amber-400">🌟 자유계약 시장</h2>
               
             </div>
             <span id="market-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">비시즌 오픈</span>
@@ -1934,7 +1978,7 @@ ul,ol{margin:0;padding:0;list-style:none}
     function genPlayer(isPitcher, targetAvg, pos = null, archetype = 'normal', pitcherRole = 'SP', isFA = false, usedNames = new Set()) {
       const spread = () => randInt(-2, 2);
       const id = 'P-' + RNG.next().toString(36).slice(2, 8);
-      const baseAvg = isFA ? (archetype === 'ace_fa' ? targetAvg + randInt(5, 8) : targetAvg - randInt(4, 6)) : targetAvg;
+      const baseAvg = isFA ? (archetype === 'ace_fa' ? targetAvg + randInt(5, 8) : (archetype === 'prospect' ? targetAvg - randInt(4, 6) : targetAvg - randInt(1, 3))) : targetAvg;
 
       let p;
       if (isPitcher) {
@@ -1950,7 +1994,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         let stamina = tpl.sta + delta + spread();
         let mental = tpl.men + delta + spread();
 
-        if (archetype === 'prospect') { stuff -= 4; velocity -= 4; control -= 4; stamina -= 3; mental -= 4; }
+        if (!isFA && archetype === 'prospect') { stuff -= 4; velocity -= 4; control -= 4; stamina -= 3; mental -= 4; }
         if (archetype === 'veteran') { mental += 8; control += 8; stamina -= 8; velocity -= 6; }
         if (archetype === 'ace_fa') { stuff += 1; velocity += 1; mental += 1; }
         const name = makeAliasName(tpl.alias, usedNames);
@@ -1974,7 +2018,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         let fielding = tpl.fld + delta + spread();
         let mental = tpl.men + delta + spread();
 
-        if (archetype === 'prospect') { power -= 4; contact -= 4; speed -= 3; fielding -= 4; mental -= 4; }
+        if (!isFA && archetype === 'prospect') { power -= 4; contact -= 4; speed -= 3; fielding -= 4; mental -= 4; }
         if (archetype === 'veteran') { mental += 8; contact += 8; speed -= 8; power -= 4; }
         if (archetype === 'ace_fa') { power += 1; contact += 1; mental += 1; }
         const name = makeAliasName(tpl.alias, usedNames);
@@ -3007,6 +3051,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         const p = rMap.get(id);
         if (!p) return '';
         const mismatch = p.naturalPos !== p.assignedPos && p.assignedPos !== 'DH';
+        const effFielding = mismatch ? Math.round(p.fielding * 0.8) : p.fielding;
         return `
           <div class="bg-slate-950/70 border ${mismatch ? 'border-rose-500/50' : 'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
             <div>
@@ -3014,9 +3059,9 @@ ul,ol{margin:0;padding:0;list-style:none}
                 <span class="font-black text-amber-400">${idx + 1}번</span>
                 <span class="font-bold text-white">${escapeHTML(p.name)}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">주:${p.naturalPos}</span>
-                ${mismatch ? '<span class="text-[10px] text-rose-400 font-bold">-20%</span>' : ''}
+                ${mismatch ? '<span class="text-[10px] text-rose-400 font-bold">수비:-20%</span>' : ''}
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${p.age || 25}세 · ${p.seasonApps || 0}G · OVR ${p.ovr} / <span class="text-emerald-300">잠재 ${statGrade(p.pot)}등급</span> · 파${p.power} 컨${p.contact} 주${p.speed} 수${p.fielding} 정${p.mental}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${p.age || 25}세 · ${p.seasonApps || 0}G · OVR ${p.ovr} / <span class="text-emerald-300">잠재 ${statGrade(p.pot)}등급</span> · 파${p.power} 컨${p.contact} 주${p.speed} ${mismatch ? `<span class="text-rose-400 font-bold">수${effFielding}</span>` : `수${effFielding}`} 정${p.mental}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button data-bat-up="${p.id}" ${idx === 0 ? 'disabled' : ''} class="btn-bat-move px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] font-bold">▲</button>
@@ -3041,7 +3086,23 @@ ul,ol{margin:0;padding:0;list-style:none}
       bEl.querySelectorAll('.pos-select').forEach(sel => {
         sel.addEventListener('change', () => {
           const p = C.roster.find(x => x.id === sel.dataset.posPid);
-          if (p) { p.assignedPos = sel.value; saveCareer(); renderMgmtUI(); }
+          if (!p) return;
+          const oldPos = p.assignedPos;
+          const newPos = sel.value;
+          if (oldPos === newPos) return;
+          const other = C.lineupBatters
+            .map(id => C.roster.find(x => x.id === id))
+            .find(x => x && x.id !== p.id && x.assignedPos === newPos);
+          if (other) {
+            other.assignedPos = oldPos;
+          }
+          p.assignedPos = newPos;
+          SoundFX.click();
+          saveCareer();
+          renderMgmtUI();
+          if (other) {
+            showToast(`${p.name}(${newPos}) ↔ ${other.name}(${oldPos}) 포지션 교환`);
+          }
         });
       });
 
@@ -3233,7 +3294,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       const btnRef = document.getElementById('btn-refresh-transfer');
       if (btnRef) btnRef.disabled = !C.isOffseason || C.gold < 100;
       if (!C.isOffseason) {
-        trEl.innerHTML = `<div class="col-span-full bg-slate-950/70 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">🔒 타 구단 이적시장은 <strong>비시즌 기간</strong>에만 열립니다. 시즌 중에는 위 랜덤 FA 영입을 이용해 주세요.</div>`;
+        trEl.innerHTML = `<div class="col-span-full bg-slate-950/70 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">🔒 타 구단 이적시장은 <strong>비시즌 기간</strong>에만 열립니다. 시즌 중에는 위 자유계약 시장 영입을 이용해 주세요.</div>`;
         return;
       }
       trEl.innerHTML = C.transferMarket.map(p => {
@@ -4242,7 +4303,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         const earn = div.basePay + (win ? div.winPay : 0) + (C.facilityLevel || 0) * 30;
         C.gold += earn;
         rewardMsg = `경기 수당 +${earn} G`;
-        if (C.gamesPlayed === 9 && !C.midSeasonMarketOpened) { C.midSeasonMarketOpened = true; generateMarkets(); rewardMsg += ' · 중반 랜덤 FA 갱신!'; }
+        if (C.gamesPlayed === 9 && !C.midSeasonMarketOpened) { C.midSeasonMarketOpened = true; generateMarkets(); rewardMsg += ' · 중반 자유계약 시장 갱신!'; }
         checkSeasonEndIf18();
       } else if (M.opp.matchType === 'cup') {
         rewardMsg = resolveCupMatchResult(win, draw, M.opp.cupTier);
@@ -4386,9 +4447,10 @@ ul,ol{margin:0;padding:0;list-style:none}
       const bPosEl = document.getElementById('batter-pos-tag');
       if (bPosEl) bPosEl.textContent = b.assignedPos || 'DH';
       document.getElementById('batter-name').textContent = b.name;
+      const isDefPenalized = b.naturalPos && b.assignedPos && b.naturalPos !== b.assignedPos && b.assignedPos !== 'DH';
       document.getElementById('batter-stats').innerHTML = [
-        ['파워', b.power], ['컨택', b.contact], ['주루', b.speed], ['수비', b.effFielding], ['정신', b.mental]
-      ].map(([k, v]) => `<div class="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-800/80"><span class="text-slate-300 font-semibold">${k}</span><span class="font-black text-white">${v}</span></div>`).join('');
+        ['파워', b.power, false], ['컨택', b.contact, false], ['주루', b.speed, false], ['수비', b.effFielding, isDefPenalized], ['정신', b.mental, false]
+      ].map(([k, v, pen]) => `<div class="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-800/80"><span class="text-slate-300 font-semibold">${k}</span><span class="font-black ${pen ? 'text-rose-400' : 'text-white'}">${v}</span></div>`).join('');
       const bEffs = [];
       if (b.power >= 85) bEffs.push({ label: '괴력 거포', desc: '파워 85 이상: 합계 20 타격 시 35% 홈런 승격 + 슬라이더·커터 억제 무효화' });
       else if (b.power >= 68) bEffs.push({ label: '확실한 장타', desc: '파워 68 이상: 합계 21 달성 시 100% 홈런 인정' });
@@ -4492,7 +4554,16 @@ ul,ol{margin:0;padding:0;list-style:none}
         let mainHint = '', subHint = `${info.name} 궤적`;
         if (ab.aiPitchHidden && !ab.scoutingRevealed) { mainHint = '🔥 결정구'; subHint = '완전 비공개 투구'; }
         else if (ab.scoutingRevealed) { mainHint = `${pc.sym} ${pc.label} (${pc.val}점)`; subHint = `${info.name} · 카드 공개`; }
-        else if (disguised) { mainHint = canSeeRange ? '🔴 직구 계열 (위장됨)' : '🔴 직구 계열'; subHint = '투수의 투구 폼에서 직구 느낌이 납니다.'; }
+        else if (disguised) {
+          if (canSeeRange) {
+            const rng = pc.val <= 4 ? 'A(1) ~ 4' : (pc.val <= 7 ? '5 ~ 7' : '8 ~ K(13)');
+            mainHint = `🔴 직구 계열 (${rng})`;
+            subHint = '득점권 · 숫자 범위 공개';
+          } else {
+            mainHint = '🔴 직구 계열';
+            subHint = '';
+          }
+        }
         else {
           const typeLabel = pc.type === 'fastball' ? (pc.val >= 8 ? '🔴 강속구 계열' : '🔴 직구 계열') : '🔵 변화구 계열';
           if (canSeeRange) {
@@ -4592,17 +4663,21 @@ ul,ol{margin:0;padding:0;list-style:none}
       if (ab.resolved) {
         const r = ab.resolved;
         if (batTitleEl) batTitleEl.textContent = '상대 타자 선택 카드 공개';
-        document.getElementById('ai-batter-preview').innerHTML = ab.batterHand.map((c, i) => {
+        const aiPreviewEl = document.getElementById('ai-batter-preview');
+        const isFivePlus = ab.batterHand.length >= 5;
+        aiPreviewEl.className = isFivePlus ? 'flex flex-nowrap justify-center items-center w-full' : 'flex flex-nowrap justify-center gap-1 sm:gap-1.5 w-full';
+        aiPreviewEl.innerHTML = ab.batterHand.map((c, i) => {
           const chosen = r.batterCards.includes(c);
           const wasExposed = ab.scoutingRevealed || ab.exposedIndices.includes(i);
           const col = (c.sym === '♥' || c.sym === '♦') ? 'text-rose-600' : 'text-slate-900';
+          const overlapStyle = `margin-left:${i > 0 && isFivePlus ? '-10px' : '0'};z-index:${chosen ? 20 + i : (wasExposed ? 10 + i : i + 1)};position:relative;`;
           if (chosen) {
-            return `<div class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg ivory-card ${wasExposed ? '' : 'card-flip-in'} border-[3px] border-amber-400 ring-2 ring-amber-400/75 scale-105 shadow-lg flex flex-col items-center justify-center py-1 transition"><span class="text-xs font-black ${col}">${c.sym}</span><span class="text-sm font-black ${col}">${c.label}</span></div>`;
+            return `<div style="${overlapStyle}" class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg ivory-card ${wasExposed ? '' : 'card-flip-in'} border-[3px] border-amber-400 ring-2 ring-amber-400/75 scale-105 shadow-lg flex flex-col items-center justify-center py-1 transition"><span class="text-xs font-black ${col}">${c.sym}</span><span class="text-sm font-black ${col}">${c.label}</span></div>`;
           }
           if (wasExposed) {
-            return `<div class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg ivory-card border border-stone-400 opacity-75 flex flex-col items-center justify-center py-1"><span class="text-xs font-black ${col}">${c.sym}</span><span class="text-sm font-black ${col}">${c.label}</span></div>`;
+            return `<div style="${overlapStyle}" class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg ivory-card border border-stone-400 opacity-75 flex flex-col items-center justify-center py-1"><span class="text-xs font-black ${col}">${c.sym}</span><span class="text-sm font-black ${col}">${c.label}</span></div>`;
           }
-          return `<div class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg card-back border border-slate-700 opacity-60 flex items-center justify-center text-slate-500 text-xs font-bold">?</div>`;
+          return `<div style="${overlapStyle}" class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg card-back border border-slate-700 opacity-60 flex items-center justify-center text-slate-500 text-xs font-bold">?</div>`;
         }).join('');
         if (batResEl) {
           document.getElementById('ai-bat-result-title').textContent = `${r.lbl}${r.runs ? ` +${r.runs}점` : ''}`;
@@ -4615,12 +4690,17 @@ ul,ol{margin:0;padding:0;list-style:none}
       } else {
         if (batTitleEl) batTitleEl.textContent = '상대 타자 손패 (노출 카드)';
         if (batResEl) { batResEl.classList.add('opacity-0', 'pointer-events-none'); document.getElementById('ai-bat-result-title').textContent = ''; document.getElementById('ai-bat-result-detail').textContent = ''; }
-        document.getElementById('ai-batter-preview').innerHTML = ab.batterHand.map((c, i) => {
-          if (ab.scoutingRevealed || ab.exposedIndices.includes(i)) {
+        const aiPreviewEl = document.getElementById('ai-batter-preview');
+        const isFivePlus = ab.batterHand.length >= 5;
+        aiPreviewEl.className = isFivePlus ? 'flex flex-nowrap justify-center items-center w-full' : 'flex flex-nowrap justify-center gap-1 sm:gap-1.5 w-full';
+        aiPreviewEl.innerHTML = ab.batterHand.map((c, i) => {
+          const isExp = ab.scoutingRevealed || ab.exposedIndices.includes(i);
+          const overlapStyle = `margin-left:${i > 0 && isFivePlus ? '-10px' : '0'};z-index:${isExp ? 15 + i : i + 1};position:relative;`;
+          if (isExp) {
             const col = (c.sym === '♥' || c.sym === '♦') ? 'text-rose-600' : 'text-slate-900';
-            return `<div class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg ivory-card border flex flex-col items-center justify-center py-1"><span class="text-xs font-black ${col}">${c.sym}</span><span class="text-sm font-black ${col}">${c.label}</span></div>`;
+            return `<div style="${overlapStyle}" class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg ivory-card border shadow-md flex flex-col items-center justify-center py-1"><span class="text-xs font-black ${col}">${c.sym}</span><span class="text-sm font-black ${col}">${c.label}</span></div>`;
           }
-          return `<div class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg card-back border border-slate-700 flex items-center justify-center text-slate-500 text-xs font-bold">?</div>`;
+          return `<div style="${overlapStyle}" class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg card-back border border-slate-700 flex items-center justify-center text-slate-500 text-xs font-bold">?</div>`;
         }).join('');
       }
 
@@ -4951,19 +5031,19 @@ ul,ol{margin:0;padding:0;list-style:none}
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
               <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-1">
                 <div class="font-black text-sky-300 mb-1">🔥 투수 5대 능력치</div>
-                <div><strong>구위:</strong> 타자 컨택보다 10+ 높으면 합계 -1 보정</div>
-                <div><strong>구속:</strong> 70+ 손패 1장 잠금, 85+ 삼진 구간 15 이하 확대</div>
-                <div><strong>제구:</strong> 스트라이크존(7+) 비율 증가, 65+ 커브 위장, 75+ 결정구 +1회</div>
-                <div><strong>체력:</strong> 최대 체력 &amp; 소모 경감(60부터 10당 10%, 80+ 전력투구 -2 면제)</div>
-                <div><strong>정신:</strong> 득점권 소모 30% 경감, 아웃 시 체력 회복, 80+ 피로 면제</div>
+                <div><strong>구위:</strong> 타자 컨택보다 20+ 높으면 합계 -1 보정 (압도적 구위)</div>
+                <div><strong>구속:</strong> 70+ 손패 1장 잠금 (강속구 압박), 85+ 삼진 구간 14 이하 확대 (광속구)</div>
+                <div><strong>제구:</strong> 스트라이크존(7+) 비율 증가, 65+ 커브 위장 (변화구 위장), 75+ 결정구 +1회 (송곳 제구)</div>
+                <div><strong>체력:</strong> 최대 체력 &amp; 소모 경감(60+ 10당 10% (이닝 이터), 80+ 전력투구 -2 면제 (무쇠 어깨))</div>
+                <div><strong>정신:</strong> 60+ 삼진·병살 회복 (집중력), 70+ 득점권 소모 30% 경감 (위기 관리), 80+ 피로 면제 (철벽 멘탈)</div>
               </div>
               <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-1">
                 <div class="font-black text-emerald-300 mb-1">🏏 타자 5대 능력치</div>
-                <div><strong>파워:</strong> 85+ 합계 20 확률 홈런(35%)·슬라이더 억제 해제, 68+ 21점 확정 홈런, 30 이하 2루타 제한</div>
-                <div><strong>컨택:</strong> 18~19점 안타 확률 상승, 80+ 매 타석 손패 5장 &amp; 17점 35% 안타 구제</div>
-                <div><strong>주루:</strong> 75+ 안타 시 추가 진루 확률 &amp; 버스트 병살 회피</div>
-                <div><strong>수비:</strong> 실책·다이빙 캐치·병살·외야 보살·포수 프레이밍에 관여</div>
-                <div><strong>정신:</strong> 득점권 숫자 범위 힌트 열람, 75+ 이닝당 1회 버스트 파울 구제</div>
+                <div><strong>파워:</strong> 30 이하 2루타 제한 (단타 특화), 68+ 21점 확정 홈런 (확실한 장타), 85+ 합계 20 홈런·슬라이더 억제 해제 (괴력 거포)</div>
+                <div><strong>컨택:</strong> 75+ 안타율 상승·체인지업 방어 (정교한 타격), 80+ 손패 5장·17점 안타 구제 (배트 컨트롤)</div>
+                <div><strong>주루:</strong> 75+ 안타 시 추가 진루 &amp; 버스트 병살 회피 (쾌속 주루)</div>
+                <div><strong>수비:</strong> 5대 수비 변수(수비 불안·호수비 캐치·찰떡 키스톤·레이저 송구·황금 미트)에 관여</div>
+                <div><strong>정신:</strong> 득점권 숫자 범위 힌트 열람, 75+ 이닝당 1회 버스트 파울 구제 (강심장)</div>
               </div>
             </div>
           </div>`
@@ -4991,16 +5071,16 @@ ul,ol{margin:0;padding:0;list-style:none}
                 <div class="font-black text-amber-300">🧢 23인 구성 &amp; 포지션</div>
                 <div><strong>투수 9명:</strong> 5선발 로테이션 · 3중계 · 1마무리</div>
                 <div><strong>야수 14명:</strong> 주전 9명 · 후보 5명 (1~9번 직접 교체)</div>
-                <div><strong>포지션 외 배치:</strong> <span class="text-rose-300 font-bold">수비 -20%</span> 페널티 적용</div>
+                <div><strong>포지션 외 배치:</strong> <span class="text-rose-300 font-bold">수비 -20%</span> 페널티 적용 (DH는 제외)</div>
                 <div><strong>타 구단 열람:</strong> 순위표 구단명 클릭 시 로스터 확인</div>
               </div>
               <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 space-y-1">
                 <div class="font-black text-sky-300">🛡️ 수비 변수 5종</div>
-                <div><strong>내야 실책:</strong> 내야 평균 수비 55 이하 시 실책 출루</div>
-                <div><strong>다이빙 캐치:</strong> CF·SS 수비 74+ 시 호수비 아웃</div>
-                <div><strong>키스톤 병살:</strong> SS·2B 평균 수비에 따라 병살 성공</div>
-                <div><strong>외야 보살:</strong> 외야 수비 높을수록 추가 진루 태그아웃</div>
-                <div><strong>포수 프레이밍:</strong> 수비·정신 72+ 시 7점 스트라이크 &amp; 체력 5% 경감</div>
+                <div><strong>수비 불안:</strong> 내야 평균 수비 55 이하 시 실책 출루</div>
+                <div><strong>호수비 캐치:</strong> CF·SS 수비 74+ 시 호수비 아웃</div>
+                <div><strong>찰떡 키스톤:</strong> SS·2B 평균 수비 65+ 시 병살 성공 상승</div>
+                <div><strong>레이저 송구:</strong> 외야 수비 &gt; 타자 주루+5 시 추가 진루 태그아웃</div>
+                <div><strong>황금 미트:</strong> 포수 수비·정신 72+ 시 6점 볼 35% 스트라이크 보정 &amp; 체력 5% 경감</div>
               </div>
             </div>
           </div>`
@@ -5037,7 +5117,7 @@ ul,ol{margin:0;padding:0;list-style:none}
               <li><strong>전구단 포스트시즌:</strong> 정규리그 18경기 종료 후 40개 구단 토너먼트(32강~결승)가 한 번에 진행되며, 라운드 시뮬 또는 전체 스킵을 선택할 수 있습니다.</li>
               <li><strong>4단계 승강제 (각 10팀 · 18경기):</strong> <strong>4부 루키리그</strong>(TV 48~58) → <strong>3부 더블A리그</strong>(55~66) → <strong>2부 트리플A리그</strong>(63~75) → <strong>1부 메이저리그</strong>(72~86). 1위 자동 승격, 10위 자동 강등, 2위 vs 상위 9위 승강 PO 진행.</li>
               <li><strong>타 구단 이적시장 (비시즌 전용):</strong> 이적료(연봉×3.5)로 영입, 100G 새로고침 가능. 스탯·OVR은 등급(S~F)으로만 표시됩니다.</li>
-              <li><strong>랜덤 FA (연중 영입):</strong> 이적료 0G, 스탯 2개 비공개(80G 스카우트 가능).</li>
+              <li><strong>자유계약 시장 (연중 영입):</strong> 이적료 0G, 스탯 2개 비공개(80G 스카우트 가능).</li>
             </ul>
           </div>`
       }
