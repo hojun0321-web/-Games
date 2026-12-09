@@ -609,7 +609,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         <button id="btn-start-continue" type="button" class="hidden w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/50 text-white font-black text-sm transition shadow-lg">▶ 이어하기</button>
         <button id="btn-start-new" type="button" class="w-full py-3.5 rounded-xl btn-gold-metal font-black text-base transition flex items-center justify-center gap-2">
           <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M7.5 6.5c2 3.5 2 7.5 0 11M16.5 6.5c-2 3.5-2 7.5 0 11"/></svg>
-          <span>게임 시작</span>
+          <span>새로 시작</span>
         </button>
         <button id="btn-start-load" type="button" class="w-full py-3 rounded-xl btn-navy-metal text-sky-300 font-bold text-sm transition">불러오기</button>
         <button id="btn-start-options" type="button" class="w-full py-3 rounded-xl btn-navy-metal text-slate-200 font-bold text-sm transition">옵션</button>
@@ -1244,6 +1244,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         <div class="flex items-center justify-between border-b border-slate-800 px-4 sm:px-5 py-3 shrink-0 bg-slate-900">
           <div>
             <h2 class="text-base sm:text-lg font-black text-amber-400">📖 블랙잭 야구 공식 가이드</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">가이드는 언제든 옵션버튼을 통해 확인가능합니다</p>
           </div>
           <div class="flex items-center gap-2">
             <button id="btn-toggle-all-rules" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 border border-slate-700">전체 펼치기</button>
@@ -4851,6 +4852,9 @@ ul,ol{margin:0;padding:0;list-style:none}
           initNewCareer(selectedStartTier, selectedStartConcept, document.getElementById('input-club-name').value);
           setPlayFullGame(selectedStartFullGame);
           enterGameScreen();
+          rulesExpandedAll = false;
+          renderRulesAccordion(-1);
+          document.getElementById('rules-modal').classList.remove('hidden');
         };
         if (C && C.roster) {
           openConfirmModal(
