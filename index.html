@@ -1180,6 +1180,7 @@ ul,ol{margin:0;padding:0;list-style:none}
             </div>
           </div>
 
+          <div id="unpaid-salary-banner" class="hidden mb-3 bg-rose-950/45 border border-rose-500/50 rounded-xl p-2.5 text-xs text-rose-200"></div>
           <h3 class="text-xs font-bold text-emerald-400 mb-2">🧢 야수 주전 9명 (타순 1~9번)</h3>
           <div id="lineup-batters-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 mb-4"></div>
 
@@ -1565,6 +1566,9 @@ ul,ol{margin:0;padding:0;list-style:none}
           <div>
             <div class="font-bold text-slate-300 mb-1">📌 커리어 슬롯 (1~3번)</div>
             <p class="text-[11px] text-slate-400 mb-2">구단별 보관 슬롯입니다. 랜덤 행동 시 현재 커리어와 자동 동기화되며 과거 시점 되돌리기는 지원되지 않습니다.</p>
+            <div class="bg-amber-950/35 border border-amber-500/40 rounded-xl p-2.5 mb-2.5 text-[11px] text-amber-200 leading-relaxed">
+              📱 <strong>로컬 저장 안내:</strong> 모든 게임 데이터는 기기 내부에만 저장됩니다. <strong>앱을 삭제하거나 기기를 변경하면 저장 데이터가 초기화되며 복구할 수 없습니다.</strong>
+            </div>
             <div id="save-slots-list" class="space-y-2"></div>
           </div>
         </div>
@@ -1813,73 +1817,72 @@ ul,ol{margin:0;padding:0;list-style:none}
       { id: 'laststand', name: '배수진', desc: '7회 이후 또는 점수 열세 시: 공격 합계 18~21이면 무조건 홈런 / 수비 시 상대 장타를 1루타로 제한' }
     ];
 
-    // 스탯티즈(statiz.co.kr)·KBO 실존 선수 통산 커리어 하이 기준 1군 템플릿 + 퓨처스리그(2군) 등록 선수 기반 저OVR 템플릿 (가명 처리)
-    const STATIZ_BATTER_POOL = [
-      { alias: '강도영', pos: '3B', pow: 95, con: 88, spd: 88, fld: 82, men: 90 }, // 커리어 하이: 45HR·38HR-40SB·MVP
-      { alias: '오스틴 D', pos: '1B', pow: 92, con: 86, spd: 62, fld: 74, men: 86 }, // 커리어 하이: 41HR·OPS 1.062
-      { alias: '구자훈', pos: 'LF', pow: 78, con: 95, spd: 74, fld: 78, men: 90 }, // 커리어 하이: .371·출루율.458
-      { alias: '샘 힐리', pos: 'CF', pow: 93, con: 79, spd: 74, fld: 76, men: 82 }, // 커리어 하이: 44HR·139RBI
-      { alias: '빅터 레이', pos: 'RF', pow: 75, con: 94, spd: 66, fld: 74, men: 84 }, // 커리어 하이: 211안타·.363
-      { alias: '최원우', pos: 'CF', pow: 68, con: 91, spd: 86, fld: 82, men: 85 }, // 커리어 하이: 125득점·208안타·.356
-      { alias: '박성훈', pos: 'SS', pow: 66, con: 86, spd: 76, fld: 88, men: 85 }, // 커리어 하이: .330·출루율.429
-      { alias: '황성준', pos: 'LF', pow: 58, con: 79, spd: 95, fld: 82, men: 78 }, // 커리어 하이: 55도루
-      { alias: '박민훈', pos: '2B', pow: 62, con: 89, spd: 91, fld: 82, men: 83 }, // 커리어 하이: .365·50도루
-      { alias: '허인우', pos: 'C',  pow: 79, con: 77, spd: 60, fld: 85, men: 84 }, // 커리어 하이: 신인왕 포수 20HR
-      { alias: '박해준', pos: 'CF', pow: 58, con: 78, spd: 92, fld: 94, men: 84 }, // 커리어 하이: 50+도루·무실책 수비
-      { alias: '레온 디아스', pos: 'DH', pow: 90, con: 79, spd: 55, fld: 70, men: 80 }, // 커리어 하이: 129RBI 거포
-      { alias: '강백준', pos: 'DH', pow: 88, con: 88, spd: 62, fld: 68, men: 82 }, // 커리어 하이: .347 / 34HR·118RBI
-      { alias: '나성훈', pos: 'RF', pow: 89, con: 84, spd: 68, fld: 78, men: 84 }, // 커리어 하이: 34HR·.324
-      { alias: '최형준', pos: 'LF', pow: 87, con: 92, spd: 52, fld: 68, men: 90 }, // 커리어 하이: .376·31HR·144RBI
-      { alias: '노시훈', pos: '3B', pow: 89, con: 79, spd: 60, fld: 80, men: 82 }, // 커리어 하이: 31HR·101RBI
-      { alias: '박병훈', pos: '1B', pow: 96, con: 78, spd: 50, fld: 74, men: 84 }, // 커리어 하이: 53HR·146RBI
-      { alias: '최정우', pos: '3B', pow: 94, con: 81, spd: 58, fld: 84, men: 88 }, // 커리어 하이: 46HR·통산 홈런 1위
-      { alias: '양의준', pos: 'C',  pow: 86, con: 90, spd: 48, fld: 90, men: 92 }, // 커리어 하이: .358·33HR·포수 골글
-      { alias: '이정우', pos: 'CF', pow: 82, con: 95, spd: 80, fld: 88, men: 90 }, // 커리어 하이: .349·23HR·MVP
-      { alias: '김혜준', pos: '2B', pow: 68, con: 88, spd: 90, fld: 90, men: 86 }, // 커리어 하이: .335·30도루·골글
-      { alias: '김현우', pos: 'LF', pow: 80, con: 89, spd: 60, fld: 76, men: 88 }  // 커리어 하이: .326·28HR·121RBI
+    // 가상 프로 선수 템플릿 풀 (1군 주전급 / 유망주·백업급)
+    const PRO_BATTER_POOL = [
+      { alias: '서진우', pos: '3B', pow: 95, con: 88, spd: 88, fld: 82, men: 90 },
+      { alias: '마커스 벨', pos: '1B', pow: 92, con: 86, spd: 62, fld: 74, men: 86 },
+      { alias: '한승재', pos: 'LF', pow: 78, con: 95, spd: 74, fld: 78, men: 90 },
+      { alias: '네이선 콜', pos: 'CF', pow: 93, con: 79, spd: 74, fld: 76, men: 82 },
+      { alias: '카를로스 린', pos: 'RF', pow: 75, con: 94, spd: 66, fld: 74, men: 84 },
+      { alias: '윤태경', pos: 'CF', pow: 68, con: 91, spd: 86, fld: 82, men: 85 },
+      { alias: '정다훈', pos: 'SS', pow: 66, con: 86, spd: 76, fld: 88, men: 85 },
+      { alias: '배준호', pos: 'LF', pow: 58, con: 79, spd: 95, fld: 82, men: 78 },
+      { alias: '차민석', pos: '2B', pow: 62, con: 89, spd: 91, fld: 82, men: 83 },
+      { alias: '오경수', pos: 'C',  pow: 79, con: 77, spd: 60, fld: 85, men: 84 },
+      { alias: '신우진', pos: 'CF', pow: 58, con: 78, spd: 92, fld: 94, men: 84 },
+      { alias: '디에고 솔', pos: 'DH', pow: 90, con: 79, spd: 55, fld: 70, men: 80 },
+      { alias: '권혁진', pos: 'DH', pow: 88, con: 88, spd: 62, fld: 68, men: 82 },
+      { alias: '문성현', pos: 'RF', pow: 89, con: 84, spd: 68, fld: 78, men: 84 },
+      { alias: '송기범', pos: 'LF', pow: 87, con: 92, spd: 52, fld: 68, men: 90 },
+      { alias: '남궁현', pos: '3B', pow: 89, con: 79, spd: 60, fld: 80, men: 82 },
+      { alias: '장원석', pos: '1B', pow: 96, con: 78, spd: 50, fld: 74, men: 84 },
+      { alias: '유재민', pos: '3B', pow: 94, con: 81, spd: 58, fld: 84, men: 88 },
+      { alias: '백도윤', pos: 'C',  pow: 86, con: 90, spd: 48, fld: 90, men: 92 },
+      { alias: '이서준', pos: 'CF', pow: 82, con: 95, spd: 80, fld: 88, men: 90 },
+      { alias: '조하늘', pos: '2B', pow: 68, con: 88, spd: 90, fld: 90, men: 86 },
+      { alias: '강태양', pos: 'LF', pow: 80, con: 89, spd: 60, fld: 76, men: 88 }
     ];
-    const STATIZ_PITCHER_POOL = [
-      { alias: '곽빈수', role: 'SP', stf: 92, vel: 92, ctl: 84, sta: 87, men: 87 }, // 커리어 하이: ERA 2.24·197K
-      { alias: '고영준', role: 'SP', stf: 83, vel: 72, ctl: 95, sta: 90, men: 88 }, // 커리어 하이: 15승·22BB
-      { alias: '제임스 올리', role: 'SP', stf: 85, vel: 87, ctl: 79, sta: 90, men: 82 }, // 커리어 하이: 172.1IP·175K
-      { alias: '루이스 아빌', role: 'SP', stf: 91, vel: 87, ctl: 87, sta: 78, men: 87 }, // 커리어 하이: ERA 1.44
-      { alias: '라일론', role: 'SP', stf: 90, vel: 89, ctl: 83, sta: 84, men: 86 }, // 커리어 하이: 17승·216K
-      { alias: '임찬우', role: 'SP', stf: 79, vel: 77, ctl: 89, sta: 85, men: 89 }, // 커리어 하이: 15승 다승 1위
-      { alias: '소형우', role: 'SP', stf: 83, vel: 83, ctl: 87, sta: 84, men: 87 }, // 커리어 하이: 승률 .769
-      { alias: '코디 폰스', role: 'SP', stf: 96, vel: 94, ctl: 88, sta: 90, men: 90 }, // 커리어 하이: 17승·ERA 1.89·252K
-      { alias: '제임스 네일', role: 'SP', stf: 90, vel: 86, ctl: 88, sta: 88, men: 86 }, // 커리어 하이: ERA 2.25·WHIP 1.07
-      { alias: '드류 앤더', role: 'SP', stf: 94, vel: 93, ctl: 84, sta: 85, men: 85 }, // 커리어 하이: ERA 2.25·245K
-      { alias: '아리엘 후라', role: 'SP', stf: 84, vel: 82, ctl: 88, sta: 90, men: 86 }, // 커리어 하이: 15승·ERA 2.60
-      { alias: '원태훈', role: 'SP', stf: 83, vel: 83, ctl: 88, sta: 88, men: 86 }, // 커리어 하이: 15승 다승왕
-      { alias: '스기모', role: 'RP', stf: 86, vel: 86, ctl: 83, sta: 68, men: 88 }, // 커리어 하이: 25홀드 1위
-      { alias: '조상훈', role: 'RP', stf: 88, vel: 90, ctl: 80, sta: 66, men: 86 }, // 커리어 하이: 21홀드·33세이브
-      { alias: '김원준', role: 'RP', stf: 87, vel: 86, ctl: 81, sta: 66, men: 87 }, // 커리어 하이: 32세이브·21홀드
-      { alias: '김재훈', role: 'CL', stf: 86, vel: 85, ctl: 83, sta: 64, men: 90 }, // 커리어 하이: 35세이브 1위
-      { alias: '박영훈', role: 'CL', stf: 91, vel: 89, ctl: 85, sta: 65, men: 90 }, // 커리어 하이: 35세이브·ERA 2.37
-      { alias: '조병훈', role: 'CL', stf: 88, vel: 89, ctl: 82, sta: 64, men: 86 }  // 커리어 하이: 30세이브
+    const PRO_PITCHER_POOL = [
+      { alias: '고태현', role: 'SP', stf: 92, vel: 92, ctl: 84, sta: 87, men: 87 },
+      { alias: '안지훈', role: 'SP', stf: 83, vel: 72, ctl: 95, sta: 90, men: 88 },
+      { alias: '에반 하트', role: 'SP', stf: 85, vel: 87, ctl: 79, sta: 90, men: 82 },
+      { alias: '루카스 비어', role: 'SP', stf: 91, vel: 87, ctl: 87, sta: 78, men: 87 },
+      { alias: '딜런 그레이', role: 'SP', stf: 90, vel: 89, ctl: 83, sta: 84, men: 86 },
+      { alias: '성민규', role: 'SP', stf: 79, vel: 77, ctl: 89, sta: 85, men: 89 },
+      { alias: '표시우', role: 'SP', stf: 83, vel: 83, ctl: 87, sta: 84, men: 87 },
+      { alias: '브랜든 케이', role: 'SP', stf: 96, vel: 94, ctl: 88, sta: 90, men: 90 },
+      { alias: '트레버 홀', role: 'SP', stf: 90, vel: 86, ctl: 88, sta: 88, men: 86 },
+      { alias: '제이든 록', role: 'SP', stf: 94, vel: 93, ctl: 84, sta: 85, men: 85 },
+      { alias: '마테오 실바', role: 'SP', stf: 84, vel: 82, ctl: 88, sta: 90, men: 86 },
+      { alias: '노현우', role: 'SP', stf: 83, vel: 83, ctl: 88, sta: 88, men: 86 },
+      { alias: '타카하시 렌', role: 'RP', stf: 86, vel: 86, ctl: 83, sta: 68, men: 88 },
+      { alias: '임도현', role: 'RP', stf: 88, vel: 90, ctl: 80, sta: 66, men: 86 },
+      { alias: '최시원', role: 'RP', stf: 87, vel: 86, ctl: 81, sta: 66, men: 87 },
+      { alias: '박준혁', role: 'CL', stf: 86, vel: 85, ctl: 83, sta: 64, men: 90 },
+      { alias: '김서진', role: 'CL', stf: 91, vel: 89, ctl: 85, sta: 65, men: 90 },
+      { alias: '정우성', role: 'CL', stf: 88, vel: 89, ctl: 82, sta: 64, men: 86 }
     ];
-    // KBO 퓨처스리그 등록 선수 기반 저OVR(50~60대) 유망주·백업 템플릿
-    const FUTURES_BATTER_POOL = [
-      { alias: '손용훈', pos: 'SS', pow: 46, con: 68, spd: 64, fld: 58, men: 56 }, // 퓨처스 타율 1위(.347)
-      { alias: '박한빈', pos: 'LF', pow: 68, con: 56, spd: 56, fld: 56, men: 58 }, // 퓨처스 홈런 1위(20HR)
-      { alias: '한재훈', pos: '3B', pow: 66, con: 58, spd: 52, fld: 55, men: 58 }, // 퓨처스 18HR·OPS 1.006
-      { alias: '이창훈', pos: '1B', pow: 60, con: 64, spd: 48, fld: 54, men: 58 }, // 퓨처스 .329·12HR
-      { alias: '조민우', pos: 'CF', pow: 48, con: 65, spd: 62, fld: 56, men: 52 }, // 퓨처스 타율 2위(.335)
-      { alias: '알렉스 호', pos: 'C',  pow: 56, con: 58, spd: 50, fld: 58, men: 58 }, // 퓨처스 타점 1위(70RBI)
-      { alias: '이도현', pos: 'CF', pow: 44, con: 56, spd: 72, fld: 58, men: 50 }, // 퓨처스 도루 1위(26SB)
-      { alias: '김성훈', pos: 'C',  pow: 48, con: 60, spd: 46, fld: 62, men: 58 }, // 퓨처스 .325 포수
-      { alias: '이한민', pos: '2B', pow: 48, con: 63, spd: 60, fld: 58, men: 54 }, // 퓨처스 .325 내야
-      { alias: '김성진', pos: 'RF', pow: 58, con: 58, spd: 54, fld: 55, men: 55 }  // 퓨처스 64타점 외야
+    const ROOKIE_BATTER_POOL = [
+      { alias: '도현성', pos: 'SS', pow: 46, con: 68, spd: 64, fld: 58, men: 56 },
+      { alias: '하진우', pos: 'LF', pow: 68, con: 56, spd: 56, fld: 56, men: 58 },
+      { alias: '유시온', pos: '3B', pow: 66, con: 58, spd: 52, fld: 55, men: 58 },
+      { alias: '석지호', pos: '1B', pow: 60, con: 64, spd: 48, fld: 54, men: 58 },
+      { alias: '민재영', pos: 'CF', pow: 48, con: 65, spd: 62, fld: 56, men: 52 },
+      { alias: '토마스 리', pos: 'C',  pow: 56, con: 58, spd: 50, fld: 58, men: 58 },
+      { alias: '주찬혁', pos: 'CF', pow: 44, con: 56, spd: 72, fld: 58, men: 50 },
+      { alias: '문도겸', pos: 'C',  pow: 48, con: 60, spd: 46, fld: 62, men: 58 },
+      { alias: '서하람', pos: '2B', pow: 48, con: 63, spd: 60, fld: 58, men: 54 },
+      { alias: '진태윤', pos: 'RF', pow: 58, con: 58, spd: 54, fld: 55, men: 55 }
     ];
-    const FUTURES_PITCHER_POOL = [
-      { alias: '한차훈', role: 'SP', stf: 58, vel: 56, ctl: 64, sta: 58, men: 56 }, // 퓨처스 ERA 1위(2.18)
-      { alias: '박세준', role: 'SP', stf: 60, vel: 58, ctl: 60, sta: 58, men: 56 }, // 퓨처스 10승(1위)·ERA 2.47
-      { alias: '오카타', role: 'SP', stf: 60, vel: 58, ctl: 56, sta: 56, men: 54 }, // 퓨처스 ERA 2.40·75K
-      { alias: '고바야', role: 'SP', stf: 56, vel: 54, ctl: 58, sta: 62, men: 52 }, // 퓨처스 9승·122.1IP
-      { alias: '김기훈', role: 'SP', stf: 56, vel: 54, ctl: 56, sta: 56, men: 54 }, // 퓨처스 챔결 MVP
-      { alias: '김도훈', role: 'CL', stf: 62, vel: 60, ctl: 56, sta: 48, men: 58 }, // 퓨처스 19세이브(1위)
-      { alias: '이용훈', role: 'RP', stf: 58, vel: 58, ctl: 54, sta: 48, men: 56 }, // 퓨처스 10세이브
-      { alias: '이정훈', role: 'RP', stf: 56, vel: 56, ctl: 56, sta: 50, men: 56 }  // 퓨처스 10세이브
+    const ROOKIE_PITCHER_POOL = [
+      { alias: '탁준호', role: 'SP', stf: 58, vel: 56, ctl: 64, sta: 58, men: 56 },
+      { alias: '방민우', role: 'SP', stf: 60, vel: 58, ctl: 60, sta: 58, men: 56 },
+      { alias: '사토 켄', role: 'SP', stf: 60, vel: 58, ctl: 56, sta: 56, men: 54 },
+      { alias: '나카무라 료', role: 'SP', stf: 56, vel: 54, ctl: 58, sta: 62, men: 52 },
+      { alias: '추성훈', role: 'SP', stf: 56, vel: 54, ctl: 56, sta: 56, men: 54 },
+      { alias: '현우빈', role: 'CL', stf: 62, vel: 60, ctl: 56, sta: 48, men: 58 },
+      { alias: '구도형', role: 'RP', stf: 58, vel: 58, ctl: 54, sta: 48, men: 56 },
+      { alias: '기태민', role: 'RP', stf: 56, vel: 56, ctl: 56, sta: 50, men: 56 }
     ];
     const EXTRA_SURNAMES = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '오', '서', '신', '권', '황', '안', '송', '류', '홍', '전', '고', '문', '양', '손'];
     const EXTRA_GIVEN_NAMES = [
@@ -1896,7 +1899,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 
     function makeAliasName(baseAlias, usedNames = new Set()) {
       if (!usedNames.has(baseAlias)) return baseAlias;
-      const isForeign = baseAlias.includes(' ') || ['라일론', '스기모', '오카타', '고바야'].includes(baseAlias);
+      const isForeign = baseAlias.includes(' ');
       if (isForeign) {
         for (let i = 0; i < 40; i++) {
           const cand = `${FOREIGN_FIRST[randInt(0, FOREIGN_FIRST.length - 1)]} ${FOREIGN_LAST[randInt(0, FOREIGN_LAST.length - 1)]}`;
@@ -1983,7 +1986,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       let p;
       if (isPitcher) {
         const useFutures = baseAvg <= 63 && RNG.next() < 0.72;
-        const pSource = useFutures ? FUTURES_PITCHER_POOL : STATIZ_PITCHER_POOL;
+        const pSource = useFutures ? ROOKIE_PITCHER_POOL : PRO_PITCHER_POOL;
         const rolePool = pSource.filter(x => x.role === pitcherRole);
         const tpl = (rolePool.length ? rolePool : pSource)[randInt(0, (rolePool.length || pSource.length) - 1)];
         const tplOvr = (tpl.stf + tpl.vel + tpl.ctl + tpl.sta + tpl.men) / 5;
@@ -2007,7 +2010,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       } else {
         const naturalPos = pos || POSITIONS[randInt(0, 8)];
         const useFutures = baseAvg <= 63 && RNG.next() < 0.72;
-        const bSource = useFutures ? FUTURES_BATTER_POOL : STATIZ_BATTER_POOL;
+        const bSource = useFutures ? ROOKIE_BATTER_POOL : PRO_BATTER_POOL;
         const posPool = bSource.filter(x => x.pos === naturalPos);
         const tpl = (posPool.length ? posPool : bSource)[randInt(0, (posPool.length || bSource.length) - 1)];
         const tplOvr = (tpl.pow + tpl.con + tpl.spd + tpl.fld + tpl.men) / 5;
@@ -2078,7 +2081,7 @@ ul,ol{margin:0;padding:0;list-style:none}
     }
     let C = null;
 
-    // 1부(메이저): 현재 KBO 리그 연고 도시 고정 / 2~4부: 도시 규모(인구) 순 배치
+    // 1부(메이저): 주요 연고 도시 / 2~4부: 도시 규모(인구) 순 배치
     const TIER_CITIES = {
       1: ['서울', '잠실', '고척', '인천', '수원', '대전', '대구', '광주', '부산', '창원'],
       2: ['울산', '용인', '고양', '화성', '성남', '청주', '부천', '남양주', '천안', '안산'],
@@ -2157,21 +2160,68 @@ ul,ol{margin:0;padding:0;list-style:none}
       return C.pitchers.map(id => C.roster.find(p => p.id === id)).filter(p => p && p.role === role);
     }
 
+    function getUnpaidMult(p) {
+      return (p && (p.salaryUnpaid || 0) > 0) ? 0.8 : 1.0;
+    }
+
+    function getEffRosterStats(p) {
+      const m = getUnpaidMult(p);
+      if (p.isPitcher) {
+        return {
+          stuff: Math.round(p.stuff * m),
+          velocity: Math.round(p.velocity * m),
+          control: Math.round(p.control * m),
+          stamina: Math.round(p.stamina * m),
+          mental: Math.round(p.mental * m),
+          ovr: Math.round(p.ovr * m)
+        };
+      }
+      const mismatch = p.naturalPos !== p.assignedPos && p.assignedPos !== 'DH';
+      const fldBase = Math.round(p.fielding * m);
+      return {
+        power: Math.round(p.power * m),
+        contact: Math.round(p.contact * m),
+        speed: Math.round(p.speed * m),
+        fielding: fldBase,
+        effFielding: mismatch ? Math.round(fldBase * 0.8) : fldBase,
+        mental: Math.round(p.mental * m),
+        ovr: Math.round(p.ovr * m)
+      };
+    }
+
+    function settleUnpaidSalaries(silent = false) {
+      if (!C || !Array.isArray(C.roster)) return [];
+      const unpaidList = C.roster.filter(p => (p.salaryUnpaid || 0) > 0).sort((a, b) => a.salaryUnpaid - b.salaryUnpaid);
+      const paidNames = [];
+      unpaidList.forEach(p => {
+        if (C.gold >= p.salaryUnpaid) {
+          C.gold -= p.salaryUnpaid;
+          p.salaryUnpaid = 0;
+          paidNames.push(p.name);
+        }
+      });
+      if (paidNames.length && !silent && typeof showToast === 'function') {
+        const msg = paidNames.length === 1 ? `${paidNames[0]}` : `${paidNames[0]} 외 ${paidNames.length - 1}명`;
+        showToast(`💰 미지급 연봉 자동 지급 완료: ${msg} (페널티 해제)`);
+      }
+      return paidNames;
+    }
+
     function computeUserTeamStats() {
       const rMap = getRosterMap();
       const starters = C.lineupBatters.map(id => rMap.get(id)).filter(Boolean);
       const pits = C.pitchers.map(id => rMap.get(id)).filter(Boolean);
       let batSum = 0, fitScore = 0;
       starters.forEach(b => {
-        const effF = (b.naturalPos === b.assignedPos || b.assignedPos === 'DH') ? b.fielding : Math.round(b.fielding * 0.8);
+        const es = getEffRosterStats(b);
         fitScore += (b.naturalPos === b.assignedPos || b.assignedPos === 'DH') ? 100 : 75;
-        batSum += (b.power + b.contact + b.speed + effF + b.mental) / 5;
+        batSum += (es.power + es.contact + es.speed + es.effFielding + es.mental) / 5;
       });
       const batAvg = starters.length ? batSum / starters.length : 50;
       const spPits = pits.filter(p => p.role === 'SP');
       const rpPits = pits.filter(p => p.role !== 'SP');
-      const spAvg = spPits.length ? spPits.reduce((s, p) => s + p.ovr, 0) / spPits.length : 50;
-      const rpAvg = rpPits.length ? rpPits.reduce((s, p) => s + p.ovr, 0) / rpPits.length : spAvg;
+      const spAvg = spPits.length ? spPits.reduce((s, p) => s + getEffRosterStats(p).ovr, 0) / spPits.length : 50;
+      const rpAvg = rpPits.length ? rpPits.reduce((s, p) => s + getEffRosterStats(p).ovr, 0) / rpPits.length : spAvg;
       const pitAvg = spAvg * 0.7 + rpAvg * 0.3;
       const fitAvg = starters.length ? fitScore / starters.length : 80;
       return Math.round(batAvg * 0.55 + pitAvg * 0.35 + fitAvg * 0.10);
@@ -2498,23 +2548,18 @@ ul,ol{margin:0;padding:0;list-style:none}
       const ok = saveCareer();
       if (!ok) { C.rollCount = prevRoll; return false; }
       recordCareerRoll(C);
-      try {
-        const savedAt = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
-        for (let slot = 1; slot <= 3; slot++) {
-          const raw = localStorage.getItem(SLOT_PREFIX + slot);
-          if (!raw) continue;
-          const p = JSON.parse(raw);
-          if (p && p.career && p.career.careerId === C.careerId) {
-            localStorage.setItem(SLOT_PREFIX + slot, JSON.stringify({ savedAt, career: C }));
-          }
-        }
-      } catch (e) {}
       return ok;
     }
 
     let saveWarnShown = false;
     function saveCareer() {
-      if (!C || !validateCareerData(C)) return false;
+      if (!C || !validateCareerData(C)) {
+        if (C && !saveWarnShown && typeof showToast === 'function') {
+          saveWarnShown = true;
+          showToast('⚠️ 저장 데이터 검증에 실패해 저장하지 못했습니다.');
+        }
+        return false;
+      }
       try {
         const json = JSON.stringify(C);
         localStorage.setItem(STORAGE_TMP_KEY, json);
@@ -2666,6 +2711,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       simulateAIRound();
       const div = DIVISIONS.find(d => d.tier === C.division);
       C.gold += div.basePay + (res === 'w' ? div.winPay : 0) + (C.facilityLevel || 0) * 30;
+      settleUnpaidSalaries();
       // 빠른 시뮬레이션 출전 및 개인 기록(타자/투수) 누적
       const uScoreSim = res === 'w' ? randInt(4, 8) : (res === 'd' ? randInt(3, 5) : randInt(1, 4));
       const aScoreSim = res === 'w' ? randInt(0, Math.max(0, uScoreSim - 1)) : (res === 'd' ? uScoreSim : uScoreSim + randInt(1, 4));
@@ -2848,7 +2894,21 @@ ul,ol{margin:0;padding:0;list-style:none}
         p.age += 1;
       });
 
-      C.gold = Math.max(0, C.gold - totalNewSal);
+      // 연봉 지급 (자금 부족 시 연봉 상위 선수부터 미지급 처리)
+      let paidSalTotal = 0, unpaidSalTotal = 0;
+      const unpaidPlayers = [];
+      [...C.roster].sort((a, b) => a.salary - b.salary).forEach(p => {
+        const due = p.salary + (p.salaryUnpaid || 0);
+        if (C.gold >= due) {
+          C.gold -= due;
+          p.salaryUnpaid = 0;
+          paidSalTotal += due;
+        } else {
+          p.salaryUnpaid = due;
+          unpaidSalTotal += due;
+          unpaidPlayers.push(p);
+        }
+      });
 
       let outcomeNote = '';
       if (C.division === 1 && rank === 1) { C.trophies.div1++; outcomeNote = '🏆 메이저리그 우승!'; }
@@ -2884,7 +2944,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         if (svKing.stats.sv > 0) seasonAwards.push({ title: '세이브왕', player: svKing.name, val: `${svKing.stats.sv}세이브` });
       }
       const titleBonus = Math.min(300, seasonAwards.length * 50);
-      if (titleBonus > 0) C.gold += titleBonus;
+      if (titleBonus > 0) { C.gold += titleBonus; settleUnpaidSalaries(true); }
       if (!Array.isArray(C.hallOfFame)) C.hallOfFame = [];
       C.hallOfFame.unshift({
         season: C.season,
@@ -2907,6 +2967,12 @@ ul,ol{margin:0;padding:0;list-style:none}
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5"><div class="text-slate-400">조정 후 총연봉</div><div class="text-sm font-black text-rose-400">-${totalNewSal} G</div></div>
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5"><div class="text-slate-400">현재 구단 자금</div><div class="text-sm font-black text-amber-300">${C.gold} G</div></div>
         </div>
+        ${(() => {
+          const curUnpaid = C.roster.filter(p => (p.salaryUnpaid || 0) > 0).sort((a, b) => b.salaryUnpaid - a.salaryUnpaid);
+          if (!curUnpaid.length) return '';
+          const sumU = curUnpaid.reduce((s, p) => s + p.salaryUnpaid, 0);
+          return `<div class="bg-rose-950/45 border border-rose-500/45 rounded-xl p-2.5 text-[11px] text-rose-200"><div class="font-bold text-rose-300 mb-1">⚠️ 연봉 미지급 발생 (${curUnpaid.length}명 · 총 ${sumU}G)</div><div>연봉 상위 선수부터 미지급 처리되어 지급 완료 시까지 <strong>모든 스탯 -20%</strong> 페널티가 적용됩니다. 자금이 모이는 대로 자동 지급됩니다.</div><div class="mt-1 text-rose-300">${curUnpaid.map(p => `${escapeHTML(p.name)}(${p.salaryUnpaid}G)`).join(', ')}</div></div>`;
+        })()}
         ${seasonAwards.length ? `
         <div class="bg-slate-950/70 border border-amber-500/30 rounded-xl p-3">
           <div class="font-bold text-amber-300 mb-1.5">🏅 시즌 개인 타이틀 (보너스 +${titleBonus} G)</div>
@@ -3046,22 +3112,35 @@ ul,ol{margin:0;padding:0;list-style:none}
     function renderLineupTab() {
       const rMap = getRosterMap();
       // 야수 주전 9명
+      const unpaidAll = C.roster.filter(p => (p.salaryUnpaid || 0) > 0);
+      const unpaidBanner = document.getElementById('unpaid-salary-banner');
+      if (unpaidBanner) {
+        if (unpaidAll.length) {
+          const unpaidSum = unpaidAll.reduce((s, p) => s + p.salaryUnpaid, 0);
+          unpaidBanner.innerHTML = `<strong>💸 연봉 미지급 선수 ${unpaidAll.length}명 (총 ${unpaidSum}G)</strong> — 지급 완료 시까지 모든 능력치 <strong>-20%</strong> 페널티가 적용되며, 구단 자금이 모이는 대로 각각 자동 지급됩니다.`;
+          unpaidBanner.classList.remove('hidden');
+        } else {
+          unpaidBanner.classList.add('hidden');
+        }
+      }
       const bEl = document.getElementById('lineup-batters-list');
       bEl.innerHTML = C.lineupBatters.map((id, idx) => {
         const p = rMap.get(id);
         if (!p) return '';
         const mismatch = p.naturalPos !== p.assignedPos && p.assignedPos !== 'DH';
-        const effFielding = mismatch ? Math.round(p.fielding * 0.8) : p.fielding;
+        const unpaid = (p.salaryUnpaid || 0) > 0;
+        const es = getEffRosterStats(p);
         return `
-          <div class="bg-slate-950/70 border ${mismatch ? 'border-rose-500/50' : 'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="bg-slate-950/70 border ${(mismatch || unpaid) ? 'border-rose-500/50' : 'border-slate-800'} rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
             <div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-black text-amber-400">${idx + 1}번</span>
                 <span class="font-bold text-white">${escapeHTML(p.name)}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">주:${p.naturalPos}</span>
                 ${mismatch ? '<span class="text-[10px] text-rose-400 font-bold">수비:-20%</span>' : ''}
+                ${unpaid ? `<span class="text-[10px] text-rose-400 font-bold">미지급(${p.salaryUnpaid}G):-20%</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${p.age || 25}세 · ${p.seasonApps || 0}G · OVR ${p.ovr} / <span class="text-emerald-300">잠재 ${statGrade(p.pot)}등급</span> · 파${p.power} 컨${p.contact} 주${p.speed} ${mismatch ? `<span class="text-rose-400 font-bold">수${effFielding}</span>` : `수${effFielding}`} 정${p.mental}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${p.age || 25}세 · ${p.seasonApps || 0}G · <span class="${unpaid ? 'text-rose-400 font-bold' : ''}">OVR ${es.ovr}</span> / <span class="text-emerald-300">잠재 ${statGrade(p.pot)}등급</span> · <span class="${unpaid ? 'text-rose-400 font-bold' : ''}">파${es.power} 컨${es.contact} 주${es.speed} ${(mismatch || unpaid) ? `<span class="text-rose-400 font-bold">수${es.effFielding}</span>` : `수${es.effFielding}`} 정${es.mental}</span></div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button data-bat-up="${p.id}" ${idx === 0 ? 'disabled' : ''} class="btn-bat-move px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] font-bold">▲</button>
@@ -3121,11 +3200,13 @@ ul,ol{margin:0;padding:0;list-style:none}
         const samePos = starterOpts.find(s => s.pos === p.naturalPos);
         const lowest = starterOpts.reduce((best, cur) => (!best || cur.ovr < best.ovr) ? cur : best, null);
         const defaultIdx = samePos ? samePos.idx : (lowest ? lowest.idx : 0);
+        const unpaid = (p.salaryUnpaid || 0) > 0;
+        const es = getEffRosterStats(p);
         return `
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="bg-slate-950/70 border ${unpaid ? 'border-rose-500/50' : 'border-slate-800'} rounded-xl p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div>
-              <div class="font-bold text-white">${escapeHTML(p.name)} <span class="text-slate-400">(${p.naturalPos} · ${p.age || 25}세 · ${p.seasonApps || 0}G · OVR ${p.ovr} / 잠재 ${statGrade(p.pot)}등급)</span></div>
-              <div class="text-[11px] text-slate-400">파${p.power} 컨${p.contact} 주${p.speed} 수${p.fielding} 정${p.mental} · 연봉 ${p.salary}G</div>
+              <div class="font-bold text-white">${escapeHTML(p.name)} <span class="text-slate-400">(${p.naturalPos} · ${p.age || 25}세 · ${p.seasonApps || 0}G · <span class="${unpaid ? 'text-rose-400' : ''}">OVR ${es.ovr}</span> / 잠재 ${statGrade(p.pot)}등급)</span> ${unpaid ? `<span class="text-[10px] text-rose-400 font-bold">미지급(${p.salaryUnpaid}G):-20%</span>` : ''}</div>
+              <div class="text-[11px] ${unpaid ? 'text-rose-400 font-bold' : 'text-slate-400'}">파${es.power} 컨${es.contact} 주${es.speed} 수${es.fielding} 정${es.mental} · 연봉 ${p.salary}G</div>
             </div>
             <div class="flex flex-wrap items-center gap-1 justify-end">
               <select data-swap-select="${p.id}" class="bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1 text-[11px] text-slate-200 max-w-[165px]">
@@ -3167,17 +3248,20 @@ ul,ol{margin:0;padding:0;list-style:none}
       const sortedP = C.pitchers.map(id => C.roster.find(x => x.id === id)).filter(Boolean).sort((a, b) => (roleOrder[a.role] || 9) - (roleOrder[b.role] || 9));
       pEl.innerHTML = sortedP.map(p => {
         const sellPrice = Math.round(p.fee * 0.7);
+        const unpaid = (p.salaryUnpaid || 0) > 0;
+        const es = getEffRosterStats(p);
         const roleBadge = { SP: 'bg-sky-500/20 text-sky-300', RP: 'bg-emerald-500/20 text-emerald-300', CL: 'bg-rose-500/20 text-rose-300' }[p.role] || 'bg-slate-700 text-slate-300';
         return `
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 text-xs flex flex-col justify-between gap-1.5">
+          <div class="bg-slate-950/70 border ${unpaid ? 'border-rose-500/50' : 'border-slate-800'} rounded-xl p-2.5 text-xs flex flex-col justify-between gap-1.5">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${roleBadge}">${p.role === 'SP' ? `${spOrderMap[p.id]}선발` : (p.role === 'RP' ? `${rpOrderMap[p.id]}중계` : PITCHER_ROLES.find(r => r.id === p.role).label)}</span>
                 <span class="font-bold text-white">${escapeHTML(p.name)}</span>
+                ${unpaid ? `<span class="text-[10px] text-rose-400 font-bold">미지급:-20%</span>` : ''}
               </div>
-              <span class="text-amber-300 font-bold">${p.age || 25}세·${p.seasonApps || 0}G · OVR ${p.ovr} / 잠재 ${statGrade(p.pot)}</span>
+              <span class="${unpaid ? 'text-rose-400' : 'text-amber-300'} font-bold">${p.age || 25}세·${p.seasonApps || 0}G · OVR ${es.ovr} / 잠재 ${statGrade(p.pot)}</span>
             </div>
-            <div class="text-[11px] text-slate-400">위${p.stuff} 속${p.velocity} 제${p.control} 체${p.stamina} 정${p.mental} · 연봉 ${p.salary}G</div>
+            <div class="text-[11px] ${unpaid ? 'text-rose-400 font-bold' : 'text-slate-400'}">위${es.stuff} 속${es.velocity} 제${es.control} 체${es.stamina} 정${es.mental} · 연봉 ${p.salary}G${unpaid ? ` (미지급 ${p.salaryUnpaid}G)` : ''}</div>
             <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-slate-800/80">
               <div class="flex items-center gap-1">
                 <select data-prole-pid="${p.id}" class="prole-select bg-slate-900 border border-slate-700 rounded px-2 py-0.5 text-[11px] text-slate-200">
@@ -3223,6 +3307,7 @@ ul,ol{margin:0;padding:0;list-style:none}
             const curIdx = C.roster.findIndex(x => x.id === pid);
             if (curIdx >= 0) {
               C.gold += Math.round(C.roster[curIdx].fee * 0.7);
+              settleUnpaidSalaries();
               C.roster.splice(curIdx, 1);
               C.benchBatters = C.benchBatters.filter(id => id !== pid);
               C.pitchers = C.pitchers.filter(id => id !== pid);
@@ -3593,7 +3678,7 @@ ul,ol{margin:0;padding:0;list-style:none}
           usedPitcherIds: Array.from(M.usedPitcherIds || []),
           aiUsedPitcherIds: Array.from(M.aiUsedPitcherIds || [])
         };
-        const payload = { version: SAVE_VERSION, season: C.season, gamesPlayed: C.gamesPlayed, matchType: M.opp ? M.opp.matchType : 'league', match: copy };
+        const payload = { version: SAVE_VERSION, season: C.season, gamesPlayed: C.gamesPlayed, matchType: M.opp ? M.opp.matchType : 'league', faCupStage: C.faCupStage || '', match: copy };
         localStorage.setItem(ACTIVE_MATCH_KEY, JSON.stringify(payload));
         saveCareer();
         activeSaveWarned = false;
@@ -3615,7 +3700,11 @@ ul,ol{margin:0;padding:0;list-style:none}
         const p = JSON.parse(raw);
         const m = p && p.match;
         if (!p || p.season !== C.season || p.gamesPlayed !== C.gamesPlayed || !m || !m.opp || typeof m.opp.name !== 'string') return null;
-        if (typeof m.inning !== 'number' || m.inning < 1 || m.inning > 12) return null;
+        const mt = p.matchType || m.opp.matchType || 'league';
+        if (mt === 'league' && (C.isOffseason || C.gamesPlayed >= 18)) return null;
+        if (mt === 'cup' && (C.gamesPlayed < 18 || !C.faCupAlive || C.faCupStage === '완료' || (p.faCupStage && p.faCupStage !== C.faCupStage))) return null;
+        if (mt === 'po' && (C.gamesPlayed < 18 || !C.playoffPending)) return null;
+        if (typeof m.inning !== 'number' || m.inning < 1 || m.inning > 30) return null;
         if (!m.scores || !Array.isArray(m.scores.user) || !Array.isArray(m.scores.ai)) return null;
         if (!Array.isArray(m.userBatters) || !Array.isArray(m.aiBatters) || !m.userPitcher || !m.aiPitcher) return null;
         return m;
@@ -3701,13 +3790,14 @@ ul,ol{margin:0;padding:0;list-style:none}
 
       const userBatters = C.lineupBatters.map(id => {
         const p = C.roster.find(x => x.id === id);
-        const effF = (p.naturalPos === p.assignedPos || p.assignedPos === 'DH') ? p.fielding : Math.round(p.fielding * 0.8);
-        return { ...p, effFielding: effF };
+        const es = getEffRosterStats(p);
+        return { ...p, ...es };
       });
       const sps = getPitchersByRole('SP');
       const spRaw = sps[C.gamesPlayed % Math.max(1, sps.length)] || C.roster.find(p => C.pitchers.includes(p.id));
-      const userSP = { ...spRaw, currentStamina: spRaw.stamina, maxStamina: spRaw.stamina, usedReliever: false };
-      const userBullpen = C.pitchers.map(id => C.roster.find(p => p.id === id)).filter(p => p && p.id !== spRaw.id && p.role !== 'SP');
+      const spEff = getEffRosterStats(spRaw);
+      const userSP = { ...spRaw, ...spEff, currentStamina: spEff.stamina, maxStamina: spEff.stamina, usedReliever: false };
+      const userBullpen = C.pitchers.map(id => C.roster.find(p => p.id === id)).filter(p => p && p.id !== spRaw.id && p.role !== 'SP').map(p => ({ ...p, ...getEffRosterStats(p) }));
 
       const oppRoster = !opp.isUser && opp.id && opp.id !== 'PO' ? getClubRoster(opp) : null;
       const fbUsed = oppRoster ? null : getGlobalUsedNames();
@@ -4120,11 +4210,11 @@ ul,ol{margin:0;padding:0;list-style:none}
           if (bs[i]) { const ni = i + steps; if (ni >= 3) runs++; else bs[ni] = bs[i]; bs[i] = null; }
         }
       };
+      let assistOut = false;
       if (outcome === 'HR') { runs += 1 + bs.filter(Boolean).length; M.bases = [null, null, null]; }
       else if (outcome === '2B' || outcome === '1B') {
         const baseStep = outcome === '2B' ? 2 : 1;
         let extra = (!(ab.shiftActive && !isUserBat) && ((b.speed >= 75 && RNG.next() < 0.35) || ab.hitRunActive)) ? 1 : 0;
-        let assistOut = false;
         if (extra && mHasRunner() && def.outfieldMax > b.speed + 5 && RNG.next() < 0.45 && M.outs < 2) {
           extra = 0; assistOut = true; notes.push('외야 보살 태그아웃!');
         }
@@ -4182,7 +4272,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         origP.seasonPerf = (origP.seasonPerf || 0) + (pMap[outcome] || 0);
         const st = ensurePlayerStats(origP);
         if (outcome === 'K') { st.so++; st.ipOuts++; }
-        else if (outcome === 'OUT' || outcome === 'SAC') st.ipOuts++;
+        else if (outcome === 'OUT' || outcome === 'SAC' || assistOut) st.ipOuts++;
         else if (outcome === 'DP') st.ipOuts += 2;
         st.er += runs;
         if (M.pitcherRuns) M.pitcherRuns[origP.id] = (M.pitcherRuns[origP.id] || 0) + runs;
@@ -4229,7 +4319,8 @@ ul,ol{margin:0;padding:0;list-style:none}
           }
         } else {
           if (M.inning >= 9) {
-            if (mTotal('user') !== mTotal('ai') || M.inning >= 12) { finishMatch(); return; }
+            const isCup = M.opp && M.opp.matchType === 'cup';
+            if (mTotal('user') !== mTotal('ai') || (!isCup && M.inning >= 12)) { finishMatch(); return; }
             M.inning++; M.half = 'top';
             M.scores.user.push(0); M.scores.ai.push(0);
             const runner = M.userBatters[(M.userIdx - 1 + M.userBatters.length) % M.userBatters.length];
@@ -4302,20 +4393,27 @@ ul,ol{margin:0;padding:0;list-style:none}
         }
         const earn = div.basePay + (win ? div.winPay : 0) + (C.facilityLevel || 0) * 30;
         C.gold += earn;
+        settleUnpaidSalaries();
         rewardMsg = `경기 수당 +${earn} G`;
         if (C.gamesPlayed === 9 && !C.midSeasonMarketOpened) { C.midSeasonMarketOpened = true; generateMarkets(); rewardMsg += ' · 중반 자유계약 시장 갱신!'; }
         checkSeasonEndIf18();
       } else if (M.opp.matchType === 'cup') {
         rewardMsg = resolveCupMatchResult(win, draw, M.opp.cupTier);
       } else if (M.opp.matchType === 'po') {
-        const poWon = win || draw;
+        const userIsUpperSeed = C.playoffPending && C.playoffPending.type === 'releg';
+        const poWon = win || (draw && userIsUpperSeed);
         finalizeSeason(poWon);
-        rewardMsg = poWon ? '승강 플레이오프 승리!' : '승강 플레이오프 패배';
+        if (draw) {
+          rewardMsg = userIsUpperSeed ? '무승부 — 상위시드(우리 팀) 어드밴티지로 잔류!' : '무승부 — 상위시드(상대) 어드밴티지로 승격 무산';
+        } else {
+          rewardMsg = poWon ? '승강 플레이오프 승리!' : '승강 플레이오프 패배';
+        }
       }
 
       saveCareer();
+      const poDrawTitle = (M.opp.matchType === 'po' && draw) ? '무승부 (상위시드 우선)' : (win ? '승리!' : (draw ? '무승부' : '패배'));
       document.getElementById('go-emoji').textContent = win ? '🏆' : (draw ? '🤝' : '⚾');
-      document.getElementById('go-title').textContent = win ? '승리!' : (draw ? '무승부' : '패배');
+      document.getElementById('go-title').textContent = poDrawTitle;
       document.getElementById('go-subtitle').textContent = `${getUserClubShort()} ${u} : ${a} ${M.opp.name}`;
       document.getElementById('go-reward-box').textContent = rewardMsg;
       document.getElementById('gameover-modal').classList.remove('hidden');
@@ -5103,7 +5201,7 @@ ul,ol{margin:0;padding:0;list-style:none}
                 <div><strong>구장 시설 (Lv.1~5):</strong> 유망주 성장 <span class="text-sky-300 font-bold">+20%×레벨</span> · 경기 수당 <span class="text-amber-300 font-bold">+30G×레벨</span></div>
                 <div><strong>전성기 (30~32세):</strong> 기량 유지</div>
                 <div><strong>노쇠화:</strong> 33~34세 -1~-2(12G+ 시 완화) · 35세+ -2~-4(정신 유지)</div>
-                <div><strong>연봉 재산정:</strong> 새 OVR·개인 활약·팀 성적 반영 (<span class="text-slate-200 font-bold">-15% ~ +25%</span>)</div>
+                <div><strong>연봉 재산정 및 미지급:</strong> 새 OVR·개인 활약·팀 성적 반영 (<span class="text-slate-200 font-bold">-15% ~ +25%</span>). 자금 부족 시 연봉 상위 선수부터 미지급(지급 전까지 모든 스탯 <span class="text-rose-300 font-bold">-20%</span>)되며, 자금이 모이는 대로 자동 지급됩니다.</div>
               </div>
             </div>
           </div>`
