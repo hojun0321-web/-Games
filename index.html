@@ -842,6 +842,12 @@ ul,ol{margin:0;padding:0;list-style:none}
       border-radius: 10px !important;
       box-shadow: 0 8px 22px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,232,163,0.16) !important;
     }
+
+    .whitespace-nowrap { white-space: nowrap; }
+    .max-w-full { max-width: 100%; }
+    .leading-tight { line-height: 1.25; }
+    .res-pill { display: inline-flex; align-items: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 1.25; font-weight: 800; padding: 2px 6px; border-radius: 5px; border-width: 1px; }
+    #pitching-guide-badge { display: block; width: 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1369,16 +1375,20 @@ ul,ol{margin:0;padding:0;list-style:none}
             <div class="flex items-center justify-start mb-1">
               <span id="ai-deck-badge" class="text-[10px] font-bold text-slate-400 bg-slate-900/90 border border-slate-700/80 rounded-md px-1.5 py-0.5">🃏 상대 덱 <strong id="ai-deck-count" class="text-sky-300">52</strong>/52</span>
             </div>
-            <div id="center-opp-pitch" class="flex items-center gap-3">
-              <div id="ai-pitch-card" class="w-12 h-16 sm:w-14 sm:h-20 rounded-xl border-2 border-slate-600 card-back flex flex-col items-center justify-center p-1 text-center shrink-0">
-                <span class="text-base sm:text-lg">❓</span>
-                <span class="text-[9px] sm:text-[10px] font-bold text-amber-300 mt-0.5">뒷장</span>
+            <div id="center-opp-pitch" class="flex flex-col gap-1.5 w-full min-w-0">
+              <div class="flex items-center gap-2.5 w-full min-w-0">
+                <div id="ai-pitch-card" class="w-12 h-16 sm:w-14 sm:h-20 rounded-xl border-2 border-slate-600 card-back flex flex-col items-center justify-center p-1 text-center shrink-0">
+                  <span class="text-base sm:text-lg">❓</span>
+                  <span class="text-[9px] sm:text-[10px] font-bold text-amber-300 mt-0.5">뒷장</span>
+                </div>
+                <div class="flex-1 space-y-0.5 min-w-0">
+                  <div id="ai-pitch-hint-label" class="text-[11px] sm:text-xs font-bold text-slate-300 whitespace-nowrap truncate max-w-full">투수 카드 힌트</div>
+                  <div id="ai-pitch-hint" class="text-xs sm:text-sm font-black text-amber-300 leading-tight whitespace-nowrap truncate max-w-full">-</div>
+                </div>
               </div>
-              <div class="flex-1 space-y-1 min-w-0">
-                <div id="ai-pitch-hint-label" class="text-[11px] sm:text-xs font-bold text-slate-300 whitespace-nowrap truncate">투수 카드 힌트</div>
-                <div id="ai-pitch-hint" class="text-xs sm:text-sm font-black text-amber-300 leading-tight whitespace-nowrap truncate">-</div>
-                <div id="ai-pitch-subhint" class="text-[11px] sm:text-xs font-medium text-slate-200 leading-snug whitespace-nowrap truncate"></div>
-                <button id="btn-skip-atbat-pitch" type="button" class="hidden mt-1 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black shadow whitespace-nowrap transition">다음 타석 ▶</button>
+              <div class="w-full flex flex-col items-center gap-1.5 pt-1.5 border-t border-slate-800/80 min-w-0">
+                <div id="ai-pitch-subhint" class="flex flex-wrap items-center justify-center gap-1 w-full max-w-full text-[10px] font-medium text-slate-200"></div>
+                <button id="btn-skip-atbat-pitch" type="button" class="hidden px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black shadow whitespace-nowrap transition">다음 타석 ▶</button>
               </div>
             </div>
             <div id="center-opp-bat" class="hidden flex-col items-center justify-center gap-1.5">
@@ -1386,7 +1396,7 @@ ul,ol{margin:0;padding:0;list-style:none}
               <div id="ai-batter-preview" class="flex flex-nowrap justify-center gap-1 sm:gap-1.5 w-full"></div>
               <div id="ai-bat-result" class="opacity-0 pointer-events-none w-full min-h-[64px] mt-1 pt-1.5 border-t border-slate-800/80 flex flex-col items-center justify-center text-center gap-0.5 transition-opacity">
                 <div id="ai-bat-result-title" class="text-xs sm:text-sm font-black text-amber-300 whitespace-nowrap truncate max-w-full"></div>
-                <div id="ai-bat-result-detail" class="text-[11px] sm:text-xs font-medium text-slate-200 whitespace-nowrap truncate max-w-full"></div>
+                <div id="ai-bat-result-detail" class="flex flex-wrap items-center justify-center gap-1 text-[10px] sm:text-[11px] font-medium text-slate-200 max-w-full"></div>
                 <button id="btn-skip-atbat-bat" type="button" class="mt-0.5 px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-black shadow whitespace-nowrap transition">다음 타석 ▶</button>
               </div>
             </div>
@@ -1485,6 +1495,7 @@ ul,ol{margin:0;padding:0;list-style:none}
               <button id="btn-throw-special" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-600 hover:bg-rose-500 border border-rose-400/50 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-xs transition flex items-center justify-center gap-1"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="currentColor"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>결정구 (<span id="special-left">1</span>)</span></button>
             </div>
           </div>
+          <div id="pitching-guide-badge" class="text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950/90 text-slate-300 whitespace-nowrap truncate"></div>
           <div id="pitcher-hand" class="grid grid-cols-3 gap-1 sm:gap-2"></div>
         </div>
         <div class="flex justify-end">
@@ -2691,7 +2702,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       C.isOffseason = false;
       const opp = getNextOpponent(false);
       const userTV = computeUserTeamStats();
-      const diff = (userTV - opp.tv) * 1.15 + randInt(-9, 9);
+      const diff = (userTV - opp.tv) * 0.78 + randInt(-11, 11);
       const userRow = C.standings.find(t => t.isUser);
       userRow.gp++; opp.gp++;
       let res = 'd';
@@ -3336,7 +3347,7 @@ ul,ol{margin:0;padding:0;list-style:none}
             </div>
             <div class="flex gap-1.5">
               ${!p.scouted ? `<button data-scout="${p.id}" ${C.gold < 80 ? 'disabled' : ''} class="btn-scout flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-amber-300 font-bold">🔍 스카우트 (80G)</button>` : ''}
-              <button data-sign-fa="${p.id}" ${!canAdd ? 'disabled' : ''} class="btn-sign-fa flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold">${canAdd ? '✍️ FA 영입 (0G)' : '정원 초과'}</button>
+              <button data-sign-fa="${p.id}" ${(!canAdd || C.gold < (p.fee || Math.max(80, Math.round((p.ovr - 38) * 14)))) ? 'disabled' : ''} class="btn-sign-fa flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold">${canAdd ? `✍️ 계약금 ${p.fee || Math.max(80, Math.round((p.ovr - 38) * 14))}G 영입` : '정원 초과'}</button>
             </div>
           </div>`;
       }).join('');
@@ -3353,11 +3364,15 @@ ul,ol{margin:0;padding:0;list-style:none}
           const idx = C.faMarket.findIndex(x => x.id === btn.dataset.signFa);
           if (idx >= 0) {
             const p = C.faMarket[idx];
+            const fee = p.fee || Math.max(80, Math.round((p.ovr - 38) * 14));
+            if (C.gold < fee) { showToast(`계약금 ${fee}G가 부족합니다.`); return; }
             if (p.isPitcher && C.pitchers.length >= 9) return;
             if (!p.isPitcher && C.benchBatters.length >= 5) return;
+            C.gold -= fee;
             C.faMarket.splice(idx, 1);
             p.scouted = true;
             signPlayerToRoster(p);
+            showToast(`${p.name} FA 영입 완료! (계약금 -${fee}G)`);
           }
         });
       });
@@ -3813,8 +3828,8 @@ ul,ol{margin:0;padding:0;list-style:none}
       if (!fullGame) {
         const isFirstMatch = C.season === 1 && C.gamesPlayed === 0;
         for (let inn = 1; inn <= 6; inn++) {
-          const uExp = Math.max(0, (userTV - opp.tv) * 0.04 + (isFirstMatch ? 0.58 : 0.45));
-          const aExp = Math.max(0, (opp.tv - userTV) * 0.04 + (isFirstMatch ? 0.30 : 0.45));
+          const uExp = Math.min(0.65, Math.max(0.05, (userTV - opp.tv) * 0.03 + (isFirstMatch ? 0.56 : 0.44)));
+          const aExp = Math.min(0.65, Math.max(0.05, (opp.tv - userTV) * 0.03 + (isFirstMatch ? 0.30 : 0.44)));
           preInnings.push({
             inn,
             uRun: RNG.next() < uExp ? (RNG.next() < 0.28 ? 2 : 1) : 0,
@@ -3842,7 +3857,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         pitcherRuns: {}, starterLeftWithLead: false, winningPitcherId: userSP.id,
         userPitchHistory: [], userIdx: 0, aiIdx: 0, userDeck: buildDeck(), aiDeck: buildDeck(),
         selectedStrategy: STRATEGY_CARDS[0].id, strategyUsed: false, aiStrategyUsed: false,
-        foulUsed: false, specialUsed: 0, firemanActive: false, firemanInningsLeft: 0, aiFiremanActive: false, phaseLocked: !fullGame,
+        foulUsed: false, specialUsed: 0, consecutiveTakes: 0, firemanActive: false, firemanInningsLeft: 0, aiFiremanActive: false, phaseLocked: !fullGame,
         atBat: {
           effStuff: aiSP.stuff, effVel: aiSP.velocity, effCtrl: aiSP.control, fatigued: false,
           pinchActive: false, hitRunActive: false, scoutingRevealed: false, shiftActive: false, userLastStand: false, aiLastStand: false,
@@ -4025,15 +4040,22 @@ ul,ol{margin:0;padding:0;list-style:none}
 
       if (M.half === 'top') {
         const cands = drawMatchCards(3, 'ai').sort((a, z) => a.val - z.val);
+        const smartRate = C.division <= 2 ? 0.72 : (C.division === 3 ? 0.55 : 0.40);
         const rP = RNG.next();
         if (fatigued) {
-          // 탈진 시 구위/제구 -15% 패널티는 유지하되, 숫자 고정(5~8) 대신 저·중·고 카드를 분산 투구
           if (rP < 0.40) ab.aiPitchCard = cands[0];
           else if (rP < 0.75) ab.aiPitchCard = cands[1];
           else ab.aiPitchCard = cands[2];
+        } else if ((M.consecutiveTakes || 0) >= 2 && rP < smartRate) {
+          // 연속 지켜보기 시 스트라이크 존(고점 카드) 공략
+          ab.aiPitchCard = cands[2];
+        } else if ((b.power >= 68 || mHasRisp()) && rP < smartRate) {
+          // 장타자/득점권에서는 고점 버스트 유도 또는 변화구 우선 선택
+          const brk = cands.find(c => c.sym === '♠' || c.sym === '♣');
+          ab.aiPitchCard = (brk && RNG.next() < 0.55) ? brk : cands[2];
         } else {
-          if (rP < 0.30) ab.aiPitchCard = cands[0];
-          else if (rP < 0.65) ab.aiPitchCard = cands[1];
+          if (rP < 0.28) ab.aiPitchCard = cands[0];
+          else if (rP < 0.62) ab.aiPitchCard = cands[1];
           else ab.aiPitchCard = cands[2];
         }
         if (Array.isArray(M.aiDeck)) {
@@ -4107,15 +4129,29 @@ ul,ol{margin:0;padding:0;list-style:none}
       let outcome = '', notes = [];
 
       if (mode === 'take') {
-        const framingBoost = catcherBonus && pitchCard.val === 7 && RNG.next() < 0.35;
-        const strikeLine = (p.control >= 75 || framingBoost) ? 7 : 8;
-        if (pitchCard.val < strikeLine) { outcome = 'BB'; notes.push('볼넷 출루'); }
-        else { outcome = 'K'; notes.push(framingBoost ? '포수 프레이밍 루킹 삼진' : '루킹 삼진'); }
+        if (isUserBat) M.consecutiveTakes = (M.consecutiveTakes || 0) + 1;
+        const consecPenalty = isUserBat && (M.consecutiveTakes || 0) >= 3;
+        const framingBoost = catcherBonus && pitchCard.val >= 5 && pitchCard.val <= 6 && RNG.next() < 0.35;
+        let strikeLine = p.control >= 75 ? 5 : 6;
+        if (framingBoost) strikeLine -= 1;
+        if (consecPenalty) strikeLine -= 2;
+        if (consecPenalty && RNG.next() < 0.45) {
+          outcome = 'K';
+          notes.push('연속 지켜보기 견제 루킹 삼진');
+        } else if (pitchCard.val < strikeLine) {
+          outcome = 'BB';
+          notes.push('볼넷 출루');
+        } else {
+          outcome = 'K';
+          notes.push(consecPenalty ? '연속 지켜보기 루킹 삼진' : (framingBoost ? '포수 프레이밍 루킹 삼진' : '루킹 삼진'));
+        }
       } else if (mode === 'bunt') {
+        if (isUserBat) M.consecutiveTakes = 0;
         if (sum >= 13 && sum <= 18) { outcome = 'SAC'; notes.push('희생번트'); }
         else if (sum >= 19 && sum <= 20) { outcome = '1B'; notes.push('기습 번트 안타!'); }
         else { outcome = 'OUT'; notes.push('번트 실패(파울·뜬공)'); }
       } else {
+        if (isUserBat) M.consecutiveTakes = 0;
         let adj = sum;
         const stuffEdge = pStuff - bContact;
         if (stuffEdge >= 10 && adj >= 18 && adj <= 21) { adj -= 1; notes.push('구위 압도(-1)'); }
@@ -4311,6 +4347,10 @@ ul,ol{margin:0;padding:0;list-style:none}
         if (M.half === 'top') {
           if (M.inning >= 9 && mTotal('ai') > mTotal('user')) { finishMatch(); return; }
           M.half = 'bottom';
+          if (C && !C._seenDefenseTip) {
+            C._seenDefenseTip = true;
+            showToast('🛡️ 수비 팁: 상대 노출 카드와 상단 1줄 힌트를 보고 고점(버스트)/저점(삼진) 구종을 선택하세요!');
+          }
           if (M.inning >= 10) {
             const runner = M.aiBatters[(M.aiIdx - 1 + M.aiBatters.length) % M.aiBatters.length];
             M.bases = [null, runner, null];
@@ -4639,6 +4679,20 @@ ul,ol{margin:0;padding:0;list-style:none}
       }
     }
 
+    function renderResultNotesHTML(notes, fallback = '일반 판정') {
+      if (!notes || !notes.length) return `<span class="text-slate-300">${escapeHTML(fallback)}</span>`;
+      return notes.map(n => {
+        const isPos = /트리플|페어|컨택 우위|괴력|홈런|안타 성공|장타|적시타|실책 출루|프레이밍|호수비|키스톤|보살|배수진/.test(n);
+        const isWarn = /버스트|약화|뺏김|피로|삼진|18 미만|슬라이더/.test(n);
+        const cls = isWarn
+          ? 'bg-rose-500/20 text-rose-300 border-rose-400/45'
+          : isPos
+            ? 'bg-amber-500/20 text-amber-300 border-amber-400/45'
+            : 'bg-sky-500/15 text-sky-200 border-sky-400/35';
+        return `<span class="res-pill ${cls}">${escapeHTML(n)}</span>`;
+      }).join('');
+    }
+
     function renderBattingPanel() {
       const ab = M.atBat, b = mBatter(), pc = ab.aiPitchCard, info = getPitchInfo(pc), p = mPitcher();
       const disguised = info.subtype === 'brk_curve' && ab.effCtrl >= 65 && b.mental < 75;
@@ -4654,9 +4708,9 @@ ul,ol{margin:0;padding:0;list-style:none}
           pitchCardEl.className = 'w-12 h-16 sm:w-14 sm:h-20 rounded-xl border-2 border-amber-400 ivory-card card-flip-in flex flex-col items-center justify-between p-1 text-center shrink-0 shadow-lg';
           pitchCardEl.innerHTML = `<div class="w-full text-left text-[10px] font-black ${pCol}">${pc.sym}</div><div class="text-base sm:text-lg font-black ${pCol}">${pc.label}</div><div class="w-full text-right text-[9px] font-bold text-stone-500">${pc.val}점</div>`;
         }
-        if (pitchLblEl) pitchLblEl.textContent = `${info.name} · ${r.mode === 'take' ? '지켜보기' : `합계 ${r.sum}`}`;
+        if (pitchLblEl) pitchLblEl.textContent = `${info.name} (${r.mode === 'take' ? '지켜보기' : `${r.sum}점`})`;
         document.getElementById('ai-pitch-hint').textContent = `${r.lbl}${r.runs ? ` +${r.runs}점` : ''}`;
-        document.getElementById('ai-pitch-subhint').textContent = r.notes.length ? r.notes.join(' · ') : '일반 판정';
+        document.getElementById('ai-pitch-subhint').innerHTML = renderResultNotesHTML(r.notes);
         if (skipPitchBtn) skipPitchBtn.classList.remove('hidden');
       } else {
         if (pitchCardEl) {
@@ -4843,8 +4897,7 @@ ul,ol{margin:0;padding:0;list-style:none}
           document.getElementById('ai-bat-result-title').textContent = `${r.lbl}${r.runs ? ` +${r.runs}점` : ''}`;
           const pTxt = `${r.pitchCard.sym}${r.pitchCard.label}(${r.pitchCard.val})`;
           const sumTxt = r.mode === 'take' ? '지켜보기' : `합계 ${r.sum}`;
-          const noteTxt = r.notes.length ? ` · ${r.notes.join(' · ')}` : '';
-          document.getElementById('ai-bat-result-detail').textContent = `투구 ${pTxt} · ${sumTxt}${noteTxt}`;
+          document.getElementById('ai-bat-result-detail').innerHTML = `<span class="text-slate-300 shrink-0">투구 ${escapeHTML(pTxt)} · ${escapeHTML(sumTxt)}</span>${r.notes.length ? renderResultNotesHTML(r.notes) : ''}`;
           batResEl.classList.remove('opacity-0', 'pointer-events-none');
         }
       } else {
@@ -4862,6 +4915,41 @@ ul,ol{margin:0;padding:0;list-style:none}
           }
           return `<div style="${overlapStyle}" class="w-9 h-[52px] sm:w-12 sm:h-16 shrink-0 rounded-lg card-back border border-slate-700 flex items-center justify-center text-slate-500 text-xs font-bold">?</div>`;
         }).join('');
+      }
+
+      const pitGuideEl = document.getElementById('pitching-guide-badge');
+      if (pitGuideEl) {
+        if (ab.resolved) {
+          pitGuideEl.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950/90 text-slate-300 whitespace-nowrap truncate';
+          pitGuideEl.textContent = `최종 합계 ${ab.resolved.sum} · ${ab.resolved.lbl}`;
+        } else {
+          const expCards = ab.scoutingRevealed ? ab.batterHand : ab.exposedIndices.map(i => ab.batterHand[i]).filter(Boolean);
+          const expSum = expCards.reduce((s, c) => s + c.val, 0);
+          const expMax = expCards.reduce((m, c) => Math.max(m, c.val), 0);
+          const expTxt = expCards.map(c => c.label).join('+');
+          if (ab.selectedPitchIdx >= 0 && ab.pitcherHand[ab.selectedPitchIdx]) {
+            const selC = ab.pitcherHand[ab.selectedPitchIdx];
+            if (selC.val >= 9) {
+              pitGuideEl.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-rose-500/45 bg-rose-950/40 text-rose-200 whitespace-nowrap truncate';
+              pitGuideEl.textContent = `🔴 전력투구(${selC.val}점) · 상대 높은 패 시 21초과 버스트 유도`;
+            } else if (selC.val <= 4) {
+              pitGuideEl.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-sky-500/45 bg-sky-950/40 text-sky-200 whitespace-nowrap truncate';
+              pitGuideEl.textContent = `🔵 저숫자 유인(${selC.val}점) · 합계 14이하 삼진·범타 유도`;
+            } else {
+              pitGuideEl.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-amber-500/45 bg-amber-950/40 text-amber-200 whitespace-nowrap truncate';
+              pitGuideEl.textContent = `🟡 중숫자 승부(${selC.val}점) · 구종·제구로 장타 견제`;
+            }
+          } else if (expMax >= 9 || expSum >= 10) {
+            pitGuideEl.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-rose-500/45 bg-rose-950/40 text-rose-200 whitespace-nowrap truncate';
+            pitGuideEl.textContent = `💡 노출 ${expTxt}(고점) · 높은 카드로 버스트 유도 유리`;
+          } else if (expCards.length && expSum <= 5) {
+            pitGuideEl.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-sky-500/45 bg-sky-950/40 text-sky-200 whitespace-nowrap truncate';
+            pitGuideEl.textContent = `💡 노출 ${expTxt}(저점) · 낮은 카드로 14이하 삼진 유도`;
+          } else {
+            pitGuideEl.className = 'text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-lg border border-slate-700 bg-slate-950/90 text-slate-300 whitespace-nowrap truncate';
+            pitGuideEl.textContent = '💡 구종·체력 소모를 보고 투구 카드를 선택하세요';
+          }
+        }
       }
 
       const pitEl = document.getElementById('pitcher-hand');
@@ -5061,7 +5149,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       },
       {
         title: '2단계: 손패 카드 조합으로 21 맞추기',
-        desc: '내 손패에서 1~2장을 클릭해 투수 카드와의 합을 18~21에 맞추세요! 21=홈런, 20=2루타, 18~19=안타, 22 이상은 버스트(삼진)입니다.',
+        desc: '내 손패에서 1~2장을 클릭해 투수 카드와의 합을 18~21에 맞추세요! 21=홈런, 20=2루타, 18~19=안타, 22 이상은 버스트 아웃(정신 65+ 시 1회 파울 구제)입니다.',
         targetId: 'batter-hand'
       },
       {
@@ -5134,12 +5222,12 @@ ul,ol{margin:0;padding:0;list-style:none}
                   <tr><td class="p-2 font-black text-emerald-300">18 ~ 19</td><td class="p-2 font-bold text-white">안타 (1루타)</td><td class="p-2">주자 1루씩 진루 (컨택에 따라 18점 18~65%·19점 60~95% 안타)</td></tr>
                   <tr><td class="p-2 font-bold text-slate-300">15 ~ 17</td><td class="p-2">범타 아웃</td><td class="p-2">뜬공/땅볼 아웃 (컨택 80+ 시 17점 35% 안타 구제)</td></tr>
                   <tr><td class="p-2 font-bold text-rose-300">14 이하</td><td class="p-2">삼진 아웃</td><td class="p-2">구위/구속에 밀린 헛스윙 (<strong>투수 구속 85+ 시 15 이하</strong>)</td></tr>
-                  <tr><td class="p-2 font-black text-rose-400">22+ (버스트)</td><td class="p-2 font-bold text-rose-300">무조건 아웃</td><td class="p-2">0·1아웃 1루 주자 시 <strong>병살타</strong>, 22점은 컨택에 따라 뜬공 아웃 완화</td></tr>
+                  <tr><td class="p-2 font-black text-rose-400">22+ (버스트)</td><td class="p-2 font-bold text-rose-300">삼진 / 범타 / 병살</td><td class="p-2">0·1아웃 1루 주자 시 <strong>병살타</strong>, 22점은 컨택에 따라 뜬공 완화, <strong>정신 65+ 시 경기당 1회 파울 구제</strong> 가능</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-              <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-sky-300">👀 선구안 (보기):</strong> 카드 0장 선택 시 투구 7 이하 볼넷(제구75+ 시 6 이하), 8 이상 루킹 삼진</div>
+              <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-sky-300">👀 선구안 (보기):</strong> 카드 0장 선택 시 투구 5 이하 볼넷(제구 75+ 시 4 이하), 6 이상 루킹 삼진 · <strong>3회 연속 사용 시 삼진 판정 강화</strong></div>
               <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-emerald-300">🛡️ 희생번트:</strong> 주자 있을 때 1장 선택, 합계 13~18이면 주자 전원 +1루(19~20 기습 번트안타, 그 외 파울·뜬공 아웃)</div>
               <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-2"><strong class="text-rose-300">🔥 결정구:</strong> 투수가 이닝당 1회(제구 75+ 시 2회) 힌트 완전 비공개 투구</div>
             </div>
@@ -5614,6 +5702,10 @@ ul,ol{margin:0;padding:0;list-style:none}
         btn.textContent = willOpen ? '점수표 ▴' : '점수표 ▾';
       });
       document.getElementById('btn-strategy-picker').addEventListener('click', () => {
+        if (C && !C._seenStrategyTip) {
+          C._seenStrategyTip = true;
+          showToast('⚡ 작전 팁: 경기당 1회만 사용 가능! 득점권이나 위기 상황에 맞춰 아껴 쓰세요.');
+        }
         if (!M || M.strategyUsed || !(M.fullGame || M.inning >= 7)) return;
         SoundFX.click();
         renderStrategyPickerModal();
