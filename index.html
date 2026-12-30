@@ -848,6 +848,24 @@ ul,ol{margin:0;padding:0;list-style:none}
     .leading-tight { line-height: 1.25; }
     .res-pill { display: inline-flex; align-items: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; line-height: 1.25; font-weight: 800; padding: 2px 6px; border-radius: 5px; border-width: 1px; }
     #pitching-guide-badge { display: block; width: 100%; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.tut-locked button,
+    body.tut-locked select,
+    body.tut-locked input,
+    body.tut-locked a {
+      pointer-events: none !important;
+      opacity: 0.42;
+      transition: opacity 0.15s ease;
+    }
+    body.tut-locked .tut-allow,
+    body.tut-locked .tut-allow button,
+    body.tut-locked .tut-allow select,
+    body.tut-locked #btn-tut-skip,
+    body.tut-locked #btn-mgmt-tut-skip,
+    body.tut-locked #strategy-picker-modal,
+    body.tut-locked #strategy-picker-modal button {
+      pointer-events: auto !important;
+      opacity: 1 !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -936,6 +954,9 @@ ul,ol{margin:0;padding:0;list-style:none}
           <span class="pixel-bulb"></span><span class="pixel-bulb"></span><span class="pixel-bulb"></span>
         </div>
       </div>
+      <div class="mt-2.5 px-3 py-1 rounded-full bg-slate-950/85 border border-amber-400/45 text-[11px] sm:text-xs font-bold text-amber-200 tracking-tight shadow-md text-center">
+        숫자 21, 야구의 승부를 결정하다 · 전략 카드 야구
+      </div>
     </div>
 
     <!-- 중앙 야구장 뷰 확보용 여백 -->
@@ -977,15 +998,15 @@ ul,ol{margin:0;padding:0;list-style:none}
               <div class="text-[10px] text-slate-300 mt-0.5">기본 TV 50 (+콘셉트) · 밑바닥 승격</div>
             </button>
             <button type="button" data-tier="3" class="tier-pick-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950/70 text-left">
-              <div class="font-black text-white">3부 더블A리그</div>
+              <div class="font-black text-white">3부 육성리그</div>
               <div class="text-[10px] text-slate-400 mt-0.5">기본 TV 59 (+콘셉트) · 균형 시작</div>
             </button>
             <button type="button" data-tier="2" class="tier-pick-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950/70 text-left">
-              <div class="font-black text-white">2부 트리플A리그</div>
+              <div class="font-black text-white">2부 드림리그</div>
               <div class="text-[10px] text-slate-400 mt-0.5">기본 TV 68 (+콘셉트) · 중상위 전력</div>
             </button>
             <button type="button" data-tier="1" class="tier-pick-btn p-2.5 rounded-xl border border-slate-700 bg-slate-950/70 text-left">
-              <div class="font-black text-white">1부 메이저리그</div>
+              <div class="font-black text-white">1부 슈퍼리그</div>
               <div class="text-[10px] text-slate-400 mt-0.5">기본 TV 78 (+콘셉트) · 고스탯 체험</div>
             </button>
           </div>
@@ -1129,6 +1150,18 @@ ul,ol{margin:0;padding:0;list-style:none}
 
       <!-- TAB 1: 시즌 & 경기 -->
       <section id="tab-season" class="tab-panel flex flex-col gap-3">
+        <div id="mgmt-tut-banner" class="hidden bg-gradient-to-r from-emerald-950/95 to-slate-900 border-2 border-emerald-400 rounded-xl p-3 shadow-xl">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950">STEP 1 / 5</span>
+                <h3 class="text-xs sm:text-sm font-black text-emerald-300">1단계: 첫 경기 바로 시작하기</h3>
+              </div>
+              <p class="text-xs text-slate-200 leading-relaxed">구단이 창단되었습니다! 아래 하이라이트된 <strong class="text-amber-300">[⚾ 게임 시작]</strong> 버튼을 직접 눌러 첫 경기를 시작해 보세요.</p>
+            </div>
+            <button id="btn-mgmt-tut-skip" type="button" class="text-[11px] text-slate-400 hover:text-white shrink-0 px-2 py-1">✕ 건너뛰기</button>
+          </div>
+        </div>
         <div id="next-match-card" class="bg-gradient-to-br from-slate-900 to-slate-800/90 border border-slate-700 rounded-2xl p-4 shadow-xl"></div>
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -1792,10 +1825,10 @@ ul,ol{margin:0;padding:0;list-style:none}
 
     // ==================== 2. 상수 & 생성기 ====================
     const DIVISIONS = [
-      { tier: 4, name: '루키리그', tvMin: 44, tvMax: 54, basePay: 55, winPay: 55, prizes: [900, 550, 550, 350, 350, 350, 180, 180, 180, 180] },
-      { tier: 3, name: '더블A리그', tvMin: 55, tvMax: 66, basePay: 75, winPay: 75, prizes: [1600, 1000, 1000, 650, 650, 650, 320, 320, 320, 320] },
-      { tier: 2, name: '트리플A리그', tvMin: 63, tvMax: 75, basePay: 125, winPay: 125, prizes: [2900, 1900, 1900, 1150, 1150, 1150, 600, 600, 600, 600] },
-      { tier: 1, name: '메이저리그', tvMin: 72, tvMax: 86, basePay: 210, winPay: 210, prizes: [5200, 3400, 3400, 2100, 2100, 2100, 1100, 1100, 1100, 1100] }
+      { tier: 4, name: '루키리그', tvMin: 44, tvMax: 54, basePay: 75, winPay: 35, prizes: [900, 550, 550, 350, 350, 350, 180, 180, 180, 180] },
+      { tier: 3, name: '육성리그', tvMin: 55, tvMax: 66, basePay: 75, winPay: 75, prizes: [1600, 1000, 1000, 650, 650, 650, 320, 320, 320, 320] },
+      { tier: 2, name: '드림리그', tvMin: 63, tvMax: 75, basePay: 125, winPay: 125, prizes: [2900, 1900, 1900, 1150, 1150, 1150, 600, 600, 600, 600] },
+      { tier: 1, name: '슈퍼리그', tvMin: 72, tvMax: 86, basePay: 210, winPay: 210, prizes: [5200, 3400, 3400, 2100, 2100, 2100, 1100, 1100, 1100, 1100] }
     ];
     const POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH'];
     const PITCHER_ROLES = [
@@ -2914,7 +2947,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       });
 
       let outcomeNote = '';
-      if (C.division === 1 && rank === 1) { C.trophies.div1++; outcomeNote = '🏆 메이저리그 우승!'; }
+      if (C.division === 1 && rank === 1) { C.trophies.div1++; outcomeNote = '🏆 슈퍼리그 우승!'; }
       else if (rank === 1 && C.division > 1) { C.division--; C.trophies.promotions++; outcomeNote = '⬆️ 1위 자동 승격!'; }
       else if (rank === 10 && C.division < 4) { C.division++; outcomeNote = '⬇️ 10위 자동 강등'; }
       else if (C.playoffPending) {
@@ -3090,7 +3123,20 @@ ul,ol{margin:0;padding:0;list-style:none}
         cardEl.innerHTML = `
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">라운드 ${C.gamesPlayed + 1} / 18</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">라운드 ${C.gamesPlayed + 1} / 18</span>
+                ${(() => {
+                  const sorted = [...C.standings].sort((a, b) => (b.pts - a.pts) || (b.w - a.w));
+                  const myIdx = sorted.findIndex(t => t.isUser);
+                  const myRank = myIdx >= 0 ? myIdx + 1 : 10;
+                  const topPts = sorted[0] ? sorted[0].pts : 0;
+                  const myPts = myIdx >= 0 ? sorted[myIdx].pts : 0;
+                  const goal = C.division === 1
+                    ? (myRank === 1 ? '현재 우승권 1위' : `1위까지 ${Math.max(1, Math.ceil((topPts - myPts) / 3))}승 차`)
+                    : (myRank === 1 ? '자동 승격권 1위' : `승격 1위까지 ${Math.max(1, Math.ceil((topPts - myPts) / 3))}승 차`);
+                  return `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-amber-300">현재 ${myRank}위 · ${goal}</span>`;
+                })()}
+              </div>
               <h2 class="text-lg sm:text-xl font-black text-white mt-1">다음 상대: ${escapeHTML(opp.name)} <span class="text-sm text-amber-400">(TV ${opp.tv})</span></h2>
               <p class="text-xs text-slate-300 mt-0.5">선발 예정: <strong class="text-sky-300">${nextSP ? `${spIdx + 1}선발 ${escapeHTML(nextSP.name)}` : '-'}</strong></p>
             </div>
@@ -3099,7 +3145,15 @@ ul,ol{margin:0;padding:0;list-style:none}
               <button id="btn-quick-sim" class="px-3.5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm">⏩ 빠른 전체 시뮬</button>
             </div>
           </div>`;
-        document.getElementById('btn-play-match').addEventListener('click', () => startMatch({ ...opp, matchType: 'league' }));
+        document.getElementById('btn-play-match').addEventListener('click', () => {
+          if (tutStepIdx === 0) {
+            document.getElementById('mgmt-tut-banner')?.classList.add('hidden');
+            clearTutHighlight();
+            tutStepIdx = -1;
+          }
+          startMatch({ ...opp, matchType: 'league' });
+        });
+        if (tutStepIdx === 0) applyTutHighlight('btn-play-match');
         document.getElementById('btn-quick-sim').addEventListener('click', () => { SoundFX.click(); simFullMatchQuick(); });
       }
 
@@ -4101,7 +4155,15 @@ ul,ol{margin:0;padding:0;list-style:none}
         }
       }
       M.atBat = ab;
+      if (M.half === 'top' && tutDefensePending && isTutActive()) {
+        tutTopAtBatCount++;
+        if (tutTopAtBatCount === 2 && !M.strategyUsed) {
+          tutSubTarget = null;
+          showTutorialStep(3);
+        }
+      }
       renderMatchUI();
+      syncMatchTutorialState();
       saveActiveMatch();
     }
 
@@ -4323,6 +4385,7 @@ ul,ol{margin:0;padding:0;list-style:none}
       M.atBat.resolved = { mode, pitchCard, batterCards, sum, lbl, runs, notes, isUserBat };
       saveActiveMatch();
       renderMatchUI();
+      if (tutStepIdx === 2 && isUserBat) syncMatchTutorialState();
       clearAutoAdv();
     }
 
@@ -4347,7 +4410,12 @@ ul,ol{margin:0;padding:0;list-style:none}
         if (M.half === 'top') {
           if (M.inning >= 9 && mTotal('ai') > mTotal('user')) { finishMatch(); return; }
           M.half = 'bottom';
-          if (C && !C._seenDefenseTip) {
+          if (!tutDefenseShown && (tutDefensePending || isTutActive())) {
+            tutDefensePending = false;
+            tutDefenseShown = true;
+            tutSubTarget = 'pitcher-hand';
+            setTimeout(() => showTutorialStep(4), 80);
+          } else if (C && !C._seenDefenseTip) {
             C._seenDefenseTip = true;
             showToast('🛡️ 수비 팁: 상대 노출 카드와 상단 1줄 힌트를 보고 고점(버스트)/저점(삼진) 구종을 선택하세요!');
           }
@@ -4453,7 +4521,18 @@ ul,ol{margin:0;padding:0;list-style:none}
       const poDrawTitle = (M.opp.matchType === 'po' && draw) ? '무승부 (상위시드 우선)' : (win ? '승리!' : (draw ? '무승부' : '패배'));
       document.getElementById('go-emoji').textContent = win ? '🏆' : (draw ? '🤝' : '⚾');
       document.getElementById('go-title').textContent = poDrawTitle;
-      document.getElementById('go-subtitle').textContent = `${getUserClubShort()} ${u} : ${a} ${M.opp.name}`;
+      const _sortedSt = [...C.standings].sort((x, y) => (y.pts - x.pts) || (y.w - x.w));
+      const _myRank = Math.max(1, _sortedSt.findIndex(t => t.isUser) + 1);
+      const _stageLine = M.opp.matchType === 'league'
+        ? ` · 시즌 ${C.gamesPlayed}/18경기 · 현재 ${_myRank}위${!win && !draw ? ' (선수단을 정비해 다음 경기에 도전하세요)' : ''}`
+        : '';
+      document.getElementById('go-subtitle').textContent = `${getUserClubShort()} ${u} : ${a} ${M.opp.name}${_stageLine}`;
+      if (C && !C._onboardingBonusGiven) {
+        C._onboardingBonusGiven = true;
+        C.gold += 150;
+        saveCareer();
+        rewardMsg += ' · 🎁 첫 경기 완료 보너스 +150 G (출전 선수 성장 반영 · 현재 슬롯 자동 저장)';
+      }
       document.getElementById('go-reward-box').textContent = rewardMsg;
       document.getElementById('gameover-modal').classList.remove('hidden');
     }
@@ -4859,6 +4938,10 @@ ul,ol{margin:0;padding:0;list-style:none}
           if (pos >= 0) ab.selectedIndices.splice(pos, 1);
           else { if (ab.selectedIndices.length >= ab.maxSelect) ab.selectedIndices.shift(); ab.selectedIndices.push(idx); }
           ab.justDealt = false; renderBattingPanel();
+          if (tutStepIdx === 1 && ab.selectedIndices.length >= 1) {
+            tutSubTarget = 'btn-swing';
+            showTutorialStep(2);
+          }
         });
       });
     }
@@ -4979,6 +5062,7 @@ ul,ol{margin:0;padding:0;list-style:none}
         btn.addEventListener('click', () => {
           if (M.phaseLocked) return;
           SoundFX.click(); ab.selectedPitchIdx = Number(btn.dataset.pidx); renderPitchingPanel();
+          if (tutStepIdx === 4) syncMatchTutorialState();
         });
       });
     }
@@ -4986,6 +5070,10 @@ ul,ol{margin:0;padding:0;list-style:none}
     function executeUserPitch(isSpecial) {
       const ab = M.atBat, b = mBatter(), p = mPitcher();
       if (ab.selectedPitchIdx < 0 || M.phaseLocked) return;
+      if (tutStepIdx === 4) {
+        showTutorialStep(-1);
+        showToast('🎓 온보딩 완료! 첫 경기 종료 시 보너스 +150 G가 지급됩니다.');
+      }
       if (isSpecial) M.specialUsed++;
       const pc = ab.pitcherHand[ab.selectedPitchIdx];
       if (Array.isArray(M.userDeck) && ab.pitcherHand.length > 1 && !ab.pitchReturned) {
@@ -5143,53 +5231,131 @@ ul,ol{margin:0;padding:0;list-style:none}
     const TUT_KEY = 'bb_tut_done_v1';
     const TUT_STEPS = [
       {
-        title: '1단계: 투수 구종 힌트 읽기',
-        desc: '투수는 카드 1장을 뒷면으로 던집니다. 기본은 직구/변화구 계열만 보이며, 득점권(2·3루)에서 타자 정신(75+)이 높으면 숫자 범위가 열립니다. (A=1, J=11, Q=12, K=13)',
-        targetId: 'ai-pitch-hint'
+        title: '1단계: 첫 경기 바로 시작하기',
+        desc: '하이라이트된 [⚾ 게임 시작] 버튼을 눌러 첫 경기를 시작하세요.',
+        targetId: 'btn-play-match'
       },
       {
-        title: '2단계: 손패 카드 조합으로 21 맞추기',
-        desc: '내 손패에서 1~2장을 클릭해 투수 카드와의 합을 18~21에 맞추세요! 21=홈런, 20=2루타, 18~19=안타, 22 이상은 버스트 아웃(정신 65+ 시 1회 파울 구제)입니다.',
+        title: '2단계: 타격 핵심 — 합계 18~21 맞추기',
+        desc: '하이라이트된 내 손패에서 카드 1~2장을 클릭해 투수 카드와의 합을 18~21에 맞춰보세요! (21=홈런, 20=2루타, 18~19=안타, 22+ 버스트)',
         targetId: 'batter-hand'
       },
       {
-        title: '3단계: 스윙 · 보기(선구안) · 번트 선택',
-        desc: '카드를 골랐다면 [🏏 스윙], 낮은 볼을 거르려면 0장 선택 후 [👀 보기], 주자 진루는 1장 선택 후 [🛡️ 번트]를 누르세요. 우측 상단 [⚡ 작전 발동]은 경기당 1회 쓸 수 있습니다!',
+        title: '3단계: 스윙 실행 및 결과 확인',
+        desc: '카드를 골랐다면 하이라이트된 [🏏 스윙] 버튼을 직접 눌러 승부해 보세요!',
         targetId: 'btn-swing'
+      },
+      {
+        title: '4단계: 2번째 타석 — 작전카드 직접 확인·사용',
+        desc: '2번째 타석입니다! 상단 [⚡ 작전 발동]을 눌러 6종 작전카드 내용을 직접 확인하고 추천 카드를 사용해 보세요.',
+        targetId: 'btn-strategy-picker'
+      },
+      {
+        title: '5단계: 첫 수비 — 투구 카드 선택 & 공 던지기',
+        desc: '상대 노출 카드와 상단 1줄 전략 힌트를 보고 하이라이트된 투구 손패에서 구종 1장을 선택하세요!',
+        targetId: 'pitcher-hand'
       }
     ];
     let tutStepIdx = -1;
+    let tutSubTarget = null;
+    let tutDefensePending = false;
+    let tutDefenseShown = false;
+    let tutTopAtBatCount = 0;
+
+    function isTutActive() {
+      try { return !localStorage.getItem(TUT_KEY); } catch (e) { return false; }
+    }
 
     function clearTutHighlight() {
-      TUT_STEPS.forEach(st => {
-        const el = document.getElementById(st.targetId);
-        if (el) el.classList.remove('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900', 'rounded-lg');
+      document.body.classList.remove('tut-locked');
+      document.querySelectorAll('.tut-allow').forEach(el => {
+        el.classList.remove('tut-allow', 'ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900', 'rounded-lg');
       });
     }
 
-    function showTutorialStep(idx) {
+    function applyTutHighlight(targetId) {
+      clearTutHighlight();
+      if (!targetId) return;
+      document.body.classList.add('tut-locked');
+      const el = document.getElementById(targetId);
+      if (el) el.classList.add('tut-allow', 'ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900', 'rounded-lg');
+    }
+
+    function showTutorialStep(idx, opts = {}) {
       clearTutHighlight();
       if (idx < 0 || idx >= TUT_STEPS.length) {
         tutStepIdx = -1;
+        tutSubTarget = null;
         document.getElementById('tutorial-box').classList.add('hidden');
-        try { localStorage.setItem(TUT_KEY, '1'); } catch (e) {}
+        document.getElementById('mgmt-tut-banner')?.classList.add('hidden');
+        if (!opts.keepPending) {
+          tutDefensePending = false;
+          try { localStorage.setItem(TUT_KEY, '1'); } catch (e) {}
+        }
         return;
       }
       tutStepIdx = idx;
+      if (idx === 0) {
+        document.getElementById('tutorial-box').classList.add('hidden');
+        document.getElementById('mgmt-tut-banner')?.classList.remove('hidden');
+        applyTutHighlight('btn-play-match');
+        return;
+      }
+      document.getElementById('mgmt-tut-banner')?.classList.add('hidden');
       const st = TUT_STEPS[idx];
-      document.getElementById('tut-step-badge').textContent = `STEP ${idx + 1} / 3`;
-      document.getElementById('tut-title').textContent = st.title;
-      document.getElementById('tut-desc').textContent = st.desc;
-      document.getElementById('btn-tut-next').textContent = idx === TUT_STEPS.length - 1 ? '튜토리얼 완료 · 바로 플레이!' : '다음 단계 →';
+      const title = opts.title || st.title;
+      const desc = opts.desc || st.desc;
+      const targetId = opts.targetId || tutSubTarget || st.targetId;
+      document.getElementById('tut-step-badge').textContent = `STEP ${idx + 1} / ${TUT_STEPS.length}`;
+      document.getElementById('tut-title').textContent = title;
+      document.getElementById('tut-desc').textContent = desc;
+      // Guided tutorial forbids arbitrary "Next" skipping; user must execute the highlighted action (or click Skip)
+      document.getElementById('btn-tut-next').classList.add('hidden');
       document.getElementById('tutorial-box').classList.remove('hidden');
-      const target = document.getElementById(st.targetId);
-      if (target) target.classList.add('ring-2', 'ring-emerald-400', 'ring-offset-2', 'ring-offset-slate-900', 'rounded-lg');
+      applyTutHighlight(targetId);
+    }
+
+    function syncMatchTutorialState() {
+      if (tutStepIdx <= 0 || !M) return;
+      if (tutStepIdx === 1) {
+        applyTutHighlight('batter-hand');
+      } else if (tutStepIdx === 2) {
+        if (M.atBat && M.atBat.resolved) {
+          tutSubTarget = 'btn-skip-atbat-pitch';
+          showTutorialStep(2, {
+            title: '3단계: 결과 확인 후 다음 타석으로',
+            desc: '판정 결과와 특수 보정 배지를 확인한 뒤 하이라이트된 [다음 타석 ▶]을 눌러 2번째 타석으로 넘어가세요.',
+            targetId: 'btn-skip-atbat-pitch'
+          });
+        } else {
+          tutSubTarget = 'btn-swing';
+          applyTutHighlight('btn-swing');
+        }
+      } else if (tutStepIdx === 3) {
+        applyTutHighlight('btn-strategy-picker');
+      } else if (tutStepIdx === 4) {
+        if (M.atBat && M.atBat.selectedPitchIdx >= 0) {
+          tutSubTarget = 'btn-throw-normal';
+          showTutorialStep(4, {
+            title: '5단계: 구종 선택 완료 — 공 던지기',
+            desc: '상단 1줄 전략 힌트를 확인했다면 하이라이트된 [공 던지기]를 눌러 수비 승부를 완료하세요!',
+            targetId: 'btn-throw-normal'
+          });
+        } else {
+          tutSubTarget = 'pitcher-hand';
+          applyTutHighlight('pitcher-hand');
+        }
+      }
     }
 
     function maybeStartFirstAtBatTutorial() {
       try {
         if (!localStorage.getItem(TUT_KEY) && M && M.half === 'top' && (M.fullGame || M.inning === 7)) {
-          showTutorialStep(0);
+          tutDefensePending = true;
+          tutDefenseShown = false;
+          tutTopAtBatCount = 1;
+          tutSubTarget = null;
+          showTutorialStep(1);
         }
       } catch (e) {}
     }
@@ -5363,7 +5529,7 @@ ul,ol{margin:0;padding:0;list-style:none}
           <div class="space-y-2 text-[11px] sm:text-xs">
             <ul class="space-y-1 list-disc pl-4 text-slate-300">
               <li><strong>전구단 포스트시즌:</strong> 정규리그 18경기 종료 후 40개 구단 토너먼트(32강~결승)가 한 번에 진행되며, 라운드 시뮬 또는 전체 스킵을 선택할 수 있습니다.</li>
-              <li><strong>4단계 승강제 (각 10팀 · 18경기):</strong> <strong>4부 루키리그</strong>(TV 48~58) → <strong>3부 더블A리그</strong>(55~66) → <strong>2부 트리플A리그</strong>(63~75) → <strong>1부 메이저리그</strong>(72~86). 1위 자동 승격, 10위 자동 강등, 2위 vs 상위 9위 승강 PO 진행.</li>
+              <li><strong>4단계 승강제 (각 10팀 · 18경기):</strong> <strong>4부 루키리그</strong>(TV 48~58) → <strong>3부 육성리그</strong>(55~66) → <strong>2부 드림리그</strong>(63~75) → <strong>1부 슈퍼리그</strong>(72~86). 1위 자동 승격, 10위 자동 강등, 2위 vs 상위 9위 승강 PO 진행.</li>
               <li><strong>타 구단 이적시장 (비시즌 전용):</strong> 이적료(연봉×3.5)로 영입, 100G 새로고침 가능. 스탯·OVR은 등급(S~F)으로만 표시됩니다.</li>
               <li><strong>자유계약 시장 (연중 영입):</strong> 이적료 0G, 스탯 2개 비공개(80G 스카우트 가능).</li>
             </ul>
@@ -5417,6 +5583,9 @@ ul,ol{margin:0;padding:0;list-style:none}
       document.getElementById('mgmt-view').classList.remove('hidden');
       document.getElementById('mgmt-nav').classList.remove('hidden');
       renderMgmtUI();
+      if (isTutActive() && C && C.season === 1 && C.gamesPlayed === 0) {
+        showTutorialStep(0);
+      }
     }
 
     function showStartScreen(subPanel = 'main') {
@@ -5653,10 +5822,13 @@ ul,ol{margin:0;padding:0;list-style:none}
       function renderStrategyPickerModal() {
         if (!M) return;
         const grid = document.getElementById('strategy-picker-grid');
+        const recId = M.half === 'top' ? (mHasRunner() ? 'hitrun' : 'pinch') : (mHasRisp() ? 'shift' : 'scouting');
+        const showRec = tutStepIdx === 3 || isTutActive();
         grid.innerHTML = STRATEGY_CARDS.map(s => {
           const meta = STRAT_META[s.id] || { tag: '작전', color: 'text-slate-300 bg-slate-800 border-slate-600', icon: '' };
           const sel = M.selectedStrategy === s.id;
           const usable = canUseStrategy(s.id);
+          const isRec = showRec && usable && s.id === recId;
           return `
             <button type="button" data-strat-id="${s.id}" class="strat-card-btn text-left rounded-xl p-2.5 border transition flex flex-col gap-1.5 ${
               sel ? 'bg-purple-950/75 border-amber-400 shadow-lg' : 'bg-slate-950/85 border-slate-700/80 hover:border-purple-400/60'
@@ -5664,7 +5836,7 @@ ul,ol{margin:0;padding:0;list-style:none}
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${meta.color}">${meta.icon}</span>
-                  <span class="text-xs sm:text-sm font-black text-white truncate">${s.name}</span>
+                  <span class="text-xs sm:text-sm font-black text-white truncate">${s.name}</span>${isRec ? '<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 shrink-0">추천</span>' : ''}
                 </div>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0 ${usable ? meta.color : 'text-slate-400 bg-slate-900 border-slate-700'}">${usable ? meta.tag : '현재 조건 외'}</span>
               </div>
@@ -5747,6 +5919,11 @@ ul,ol{margin:0;padding:0;list-style:none}
         }
         else if (id === 'laststand') { M.atBat.userLastStand = true; }
         M.logs.unshift({ inning: `${M.inning}회`, msg: `⚡ 감독 작전 [${STRATEGY_CARDS.find(s => s.id === id).name}] 발동!` });
+        if (tutStepIdx === 3) {
+          tutDefensePending = true;
+          showTutorialStep(-1, { keepPending: true });
+          showToast('⚡ 작전 성공! 같은 상황에서도 전략에 따라 경기 흐름이 바뀝니다.');
+        }
         renderMatchUI();
       });
 
@@ -5822,8 +5999,9 @@ ul,ol{margin:0;padding:0;list-style:none}
       document.getElementById('rules-modal').addEventListener('click', (e) => { if (e.target.id === 'rules-modal') e.currentTarget.classList.add('hidden'); });
       document.getElementById('btn-tutorial').addEventListener('click', () => {
         SoundFX.click();
-        if (M && M.inning >= 7) {
-          showTutorialStep(0);
+        if (M && (M.fullGame || M.inning >= 7)) {
+          tutDefensePending = true; tutDefenseShown = false; tutTopAtBatCount = 1;
+          showTutorialStep(1);
         } else {
           showToast('🎓 튜토리얼은 경기 시작 후 7회초 타석에서 자동으로 열립니다! (재활성화됨)');
           try { localStorage.removeItem(TUT_KEY); } catch (e) {}
@@ -5831,9 +6009,19 @@ ul,ol{margin:0;padding:0;list-style:none}
       });
       document.getElementById('btn-tut-next').addEventListener('click', () => {
         SoundFX.click();
-        showTutorialStep(tutStepIdx + 1);
+        if (tutStepIdx === 2) {
+          tutDefensePending = true;
+          showTutorialStep(-1, { keepPending: true });
+          showToast('👍 공격 온보딩 완료! 첫 수비 이닝 때 마지막 4단계를 안내해 드립니다.');
+        } else {
+          showTutorialStep(tutStepIdx + 1);
+        }
       });
       document.getElementById('btn-tut-skip').addEventListener('click', () => {
+        SoundFX.click();
+        showTutorialStep(-1);
+      });
+      document.getElementById('btn-mgmt-tut-skip')?.addEventListener('click', () => {
         SoundFX.click();
         showTutorialStep(-1);
       });
